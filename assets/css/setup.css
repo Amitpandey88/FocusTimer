@@ -1,0 +1,356 @@
+/* ============================================================
+   SETUP WIZARD STYLES
+   ============================================================ */
+
+#setup-wrapper {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.setup-container {
+  width: 100%;
+  max-width: 560px;
+}
+
+/* Progress bar */
+.setup-progress {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 32px;
+}
+
+.setup-step-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface2);
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: all var(--transition);
+  position: relative;
+  z-index: 1;
+}
+.setup-step-dot.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(124,106,247,0.5);
+}
+.setup-step-dot.done {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+
+.setup-step-line {
+  flex: 1;
+  height: 2px;
+  background: var(--border);
+  transition: background var(--transition);
+}
+.setup-step-line.done { background: var(--success); }
+
+/* Step card */
+.setup-card {
+  background: var(--surface);
+  backdrop-filter: var(--glass);
+  -webkit-backdrop-filter: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 40px;
+  animation: slideIn 0.3s cubic-bezier(.4,0,.2,1);
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.setup-step { display: none; }
+.setup-step.active { display: block; }
+
+.setup-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.setup-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.setup-subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+/* Camera preview inside setup */
+#setup-camera-preview {
+  width: 100%;
+  aspect-ratio: 4/3;
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: #000;
+  display: none;
+  margin: 16px 0;
+}
+
+.camera-granted-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(74,222,128,0.15);
+  color: var(--success);
+  border: 1px solid rgba(74,222,128,0.3);
+  border-radius: 50px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 8px 0;
+}
+
+.camera-denied-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(248,113,113,0.15);
+  color: var(--danger);
+  border: 1px solid rgba(248,113,113,0.3);
+  border-radius: 50px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 8px 0;
+}
+
+/* Slider fields inside setup */
+.setup-field {
+  margin-bottom: 20px;
+}
+.setup-field-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.setup-field-label span:last-child {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  color: var(--accent2);
+  font-weight: 700;
+}
+input[type="range"].setup-range {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 6px;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+/* Day toggles */
+.day-toggles {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.day-btn {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  transition: all var(--transition);
+  flex: 1;
+  min-width: 36px;
+  text-align: center;
+}
+.day-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.day-btn:hover:not(.active) { background: var(--surface2); color: var(--text); }
+
+/* PIN input */
+.pin-inputs {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin: 20px 0;
+}
+.pin-digit {
+  width: 56px;
+  height: 64px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 28px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  text-align: center;
+  transition: border var(--transition);
+  /* The input already uses type="password"; these non-standard properties ensure
+     existing characters display as dots on WebKit/Blink — standard password inputs
+     only mask the current character being typed in some engines. */
+  -webkit-text-security: disc;
+  text-security: disc;
+}
+.pin-digit:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Wallpaper grid in setup */
+.setup-wp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.setup-wp-swatch {
+  aspect-ratio: 16/9;
+  border-radius: 10px;
+  cursor: pointer;
+  border: 3px solid transparent;
+  transition: all var(--transition);
+  display: flex;
+  align-items: flex-end;
+  padding: 6px;
+  overflow: hidden;
+}
+.setup-wp-swatch:hover { transform: scale(1.04); }
+.setup-wp-swatch.active { border-color: var(--accent); }
+.setup-wp-swatch-label {
+  font-size: 9px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.9);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+  background: rgba(0,0,0,0.4);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+/* Font size selector */
+.font-size-btns {
+  display: flex;
+  gap: 8px;
+}
+.font-size-btn {
+  flex: 1;
+  padding: 12px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface2);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  transition: all var(--transition);
+  text-align: center;
+}
+.font-size-btn.active {
+  border-color: var(--accent);
+  background: rgba(124,106,247,0.15);
+  color: var(--text);
+}
+.font-size-btn:hover:not(.active) { background: var(--surface2); }
+
+/* Summary on final step */
+.setup-summary {
+  background: var(--surface2);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+.setup-summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.setup-summary-item:last-child { border-bottom: none; }
+.setup-summary-key { color: var(--text-muted); }
+.setup-summary-val { font-weight: 600; color: var(--accent2); }
+
+/* Navigation buttons */
+.setup-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+.setup-nav .btn { flex: 1; justify-content: center; }
+
+/* Toggle row in setup */
+.setup-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+}
+.setup-toggle-row + .setup-toggle-row {
+  border-top: 1px solid var(--border);
+}
+
+/* Text input in setup */
+.setup-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: 'Inter', sans-serif;
+  transition: border var(--transition);
+}
+.setup-input:focus { outline: none; border-color: var(--accent); }
+.setup-input::placeholder { color: var(--text-muted); }
+
+/* Date input */
+input[type="date"].setup-input {
+  color-scheme: dark;
+}
+html.light input[type="date"].setup-input {
+  color-scheme: light;
+}
+
+@media (max-width: 480px) {
+  .setup-card { padding: 24px 20px; }
+  .setup-wp-grid { grid-template-columns: repeat(2, 1fr); }
+  .pin-inputs { gap: 8px; }
+  .pin-digit { width: 48px; height: 56px; font-size: 22px; }
+}

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Study Focus Timer – Pomodoro, webcam motion detection, music, goals and analytics. 100% client-side.">
+<title>StudyFocus – App</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/timer.css">
+<link rel="stylesheet" href="assets/css/music.css">
+<link rel="stylesheet" href="assets/css/analytics.css">
+</head>
+<body>
+
+<!-- Background layer -->
+<div id="bg-layer"></div>
+
+<!-- Webcam overlay (fixed bottom-right) -->
+<div id="webcam-overlay">
+  <video id="webcam-preview" autoplay muted playsinline></video>
+  <canvas id="webcam-canvas"></canvas>
+  <div class="motion-status" id="motion-status">🟢 Focused</div>
+  <span class="local-badge">📷 Camera is LOCAL ONLY</span>
+</div>
+
+<!-- Toast notification -->
+<div id="toast"></div>
+
+<!-- Confirm dialog -->
+<div id="confirm-overlay">
+  <div id="confirm-box">
+    <p id="confirm-msg"></p>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="confirm-no">Cancel</button>
+      <button class="btn btn-primary" id="confirm-yes">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN Lock overlay -->
+<div id="pin-lock-overlay">
+  <div class="pin-lock-title">🔐 Enter PIN to continue</div>
+  <div class="pin-inputs">
+    <input class="pin-digit" type="password" inputmode="numeric" maxlength="1" autocomplete="off">
+    <input class="pin-digit" type="password" inputmode="numeric" maxlength="1" autocomplete="off">
+    <input class="pin-digit" type="password" inputmode="numeric" maxlength="1" autocomplete="off">
+    <input class="pin-digit" type="password" inputmode="numeric" maxlength="1" autocomplete="off">
+  </div>
+  <div id="pin-lock-error"></div>
+</div>
+
+<!-- App -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div class="sidebar-logo">SF</div>
+
+    <button class="nav-btn active" data-page="timer-page">
+      <span class="nav-icon">⏱</span>
+      <span class="nav-label">Timer</span>
+    </button>
+    <button class="nav-btn" data-page="webcam-page">
+      <span class="nav-icon">📷</span>
+      <span class="nav-label">Webcam</span>
+    </button>
+    <button class="nav-btn" data-page="music-page">
+      <span class="nav-icon">🎵</span>
+      <span class="nav-label">Music</span>
+    </button>
+    <button class="nav-btn" data-page="wallpaper-page">
+      <span class="nav-icon">🖼</span>
+      <span class="nav-label">Wallpaper</span>
+    </button>
+    <button class="nav-btn" data-page="goals-page">
+      <span class="nav-icon">🎯</span>
+      <span class="nav-label">Goals</span>
+    </button>
+    <button class="nav-btn" data-page="analytics-page">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">Analytics</span>
+    </button>
+
+    <div class="sidebar-bottom">
+      <button id="btn-settings-nav" class="nav-btn" title="Setup &amp; Settings" style="margin-bottom:4px;">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">Settings</span>
+      </button>
+      <button id="theme-toggle" title="Toggle light/dark">🌙</button>
+      <button id="sidebar-toggle" title="Expand sidebar">☰</button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div id="main">
+
+    <!-- ========== TIMER PAGE ========== -->
+    <div class="page active" id="timer-page">
+      <div class="page-title">Focus Timer</div>
+
+      <div class="card">
+        <div class="timer-tabs">
+          <button class="timer-tab active" data-mode="focus">🎯 Focus</button>
+          <button class="timer-tab" data-mode="short">☕ Short Break</button>
+          <button class="timer-tab" data-mode="long">🌿 Long Break</button>
+        </div>
+
+        <div class="timer-center">
+          <div class="ring-wrapper">
+            <svg viewBox="0 0 260 260">
+              <circle class="ring-bg" cx="130" cy="130" r="120"/>
+              <circle class="ring-progress" id="ring-progress" cx="130" cy="130" r="120"/>
+            </svg>
+            <div class="ring-label">
+              <div class="ring-time" id="ring-time">25:00</div>
+              <div class="ring-state" id="ring-state">Idle</div>
+              <div class="ring-session-label" id="ring-session-label"></div>
+            </div>
+          </div>
+
+          <div class="session-dots" id="session-dots">
+            <div class="session-dot"></div>
+            <div class="session-dot"></div>
+            <div class="session-dot"></div>
+            <div class="session-dot"></div>
+          </div>
+
+          <div class="timer-controls">
+            <button class="btn btn-secondary btn-sm" id="btn-reset" title="Reset">↺ Reset</button>
+            <button class="btn btn-primary" id="btn-start">▶ Start</button>
+            <button class="btn btn-secondary btn-sm" id="btn-skip" title="Skip">Skip ›</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timer Settings -->
+      <div class="card">
+        <div class="label-strong" style="margin-bottom:16px;">⚙️ Timer Settings</div>
+        <div class="settings-row">
+          <div class="settings-field">
+            <label>Focus (min)</label>
+            <input type="number" id="set-focus" value="25" min="1" max="120">
+          </div>
+          <div class="settings-field">
+            <label>Short Break (min)</label>
+            <input type="number" id="set-short" value="5" min="1" max="60">
+          </div>
+          <div class="settings-field">
+            <label>Long Break (min)</label>
+            <input type="number" id="set-long" value="15" min="1" max="120">
+          </div>
+          <div class="settings-field">
+            <label>Sessions before long</label>
+            <input type="number" id="set-sessions" value="4" min="1" max="10">
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <button class="btn btn-secondary btn-sm" id="btn-save-settings">💾 Save Settings</button>
+        </div>
+      </div>
+
+      <!-- Toggles -->
+      <div class="card">
+        <div class="row spaced">
+          <span class="label-strong">Auto-advance to next session</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-autoadvance" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div style="height:12px;"></div>
+        <div class="row spaced">
+          <span class="label-strong">Sound chime on session end</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-sound" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== WEBCAM PAGE ========== -->
+    <div class="page" id="webcam-page">
+      <div class="page-title">Webcam Motion Detection</div>
+
+      <div class="card">
+        <div class="row spaced" style="margin-bottom:16px;">
+          <div>
+            <div class="label-strong">Enable Webcam Monitor</div>
+            <div class="label" style="margin-top:4px;">Pauses timer when motion is detected (you leave the frame)</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-webcam">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div id="webcam-status-box">
+          <div class="permission-denied" id="webcam-denied" style="display:none;">
+            <div class="big-icon">🚫</div>
+            <div>Camera permission denied</div>
+            <div class="label">Please allow camera access in your browser settings and refresh</div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row spaced" style="margin-bottom:16px;">
+          <span class="label-strong">Show camera preview</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-preview" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="slider-row" style="margin-bottom:12px;">
+          <label>Sensitivity</label>
+          <input type="range" id="motion-sensitivity" min="1" max="100" value="30">
+          <span class="label" id="sensitivity-label">Medium</span>
+        </div>
+
+        <div class="slider-row">
+          <label>Grace period</label>
+          <input type="range" id="grace-period" min="1" max="10" value="3">
+          <span class="label" id="grace-label">3s</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row" style="gap:8px;">
+          <span class="local-badge">📷 Camera is LOCAL ONLY</span>
+          <span class="label">All processing is done 100% in your browser. No video data is ever sent anywhere.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== MUSIC PAGE ========== -->
+    <div class="page" id="music-page">
+      <div class="page-title">Music Player</div>
+
+      <div class="card">
+        <div class="tab-bar">
+          <button class="tab-item active" data-tab="yt-tab">▶️ YouTube</button>
+          <button class="tab-item" data-tab="local-tab">🎵 Local Files</button>
+        </div>
+
+        <!-- YouTube Tab -->
+        <div class="tab-content active" id="yt-tab">
+          <div class="input-row">
+            <input type="text" class="input-text" id="yt-url" placeholder="Paste YouTube URL or playlist...">
+            <button class="btn btn-primary btn-sm" id="btn-yt-load">Load</button>
+          </div>
+          <div class="yt-title" id="yt-title">No video loaded</div>
+          <div id="yt-frame-container" style="display:none;">
+            <iframe id="yt-frame" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+          </div>
+          <div class="divider"></div>
+          <div class="volume-row">
+            <span class="volume-icon">🔊</span>
+            <span class="label" style="min-width:60px;">YT Volume</span>
+            <input type="range" id="yt-volume" min="0" max="100" value="70" style="flex:1;">
+            <span class="label" id="yt-vol-label">70%</span>
+          </div>
+        </div>
+
+        <!-- Local Files Tab -->
+        <div class="tab-content" id="local-tab">
+          <label class="drop-zone" id="drop-zone">
+            <div style="font-size:32px;margin-bottom:8px;">🎵</div>
+            <div class="label-strong">Drop audio files here</div>
+            <div class="label" style="margin-top:4px;">.mp3, .wav, .ogg, .m4a, .flac</div>
+            <input type="file" id="file-picker" multiple accept="audio/*">
+          </label>
+
+          <div class="audio-controls">
+            <button class="control-btn" id="btn-prev" title="Previous">⏮</button>
+            <button class="control-btn" id="btn-play-local" title="Play/Pause">▶️</button>
+            <button class="control-btn" id="btn-next" title="Next">⏭</button>
+            <button class="control-btn" id="btn-shuffle" title="Shuffle">🔀</button>
+            <button class="control-btn" id="btn-loop" title="Loop">🔁</button>
+            <div style="flex:1;"></div>
+            <span class="volume-icon">🔊</span>
+            <input type="range" id="local-volume" min="0" max="1" step="0.01" value="0.7" style="width:80px;">
+          </div>
+
+          <audio id="audio-player"></audio>
+
+          <div class="label" id="now-playing" style="text-align:center;padding:4px 0;min-height:20px;"></div>
+
+          <div class="playlist" id="playlist"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== WALLPAPER PAGE ========== -->
+    <div class="page" id="wallpaper-page">
+      <div class="page-title">Wallpaper &amp; Background</div>
+
+      <div class="card">
+        <div class="label-strong" style="margin-bottom:16px;">🎨 Presets</div>
+        <div class="wp-grid" id="wp-grid">
+          <div class="wp-swatch active" data-wp="deep-ocean" style="background:linear-gradient(135deg,#0d0f1a,#0a2a4a,#0d3b6e);">
+            <span class="wp-swatch-label">Deep Ocean</span>
+          </div>
+          <div class="wp-swatch" data-wp="forest-night" style="background:linear-gradient(135deg,#0a1f0a,#1a3a1a,#0d2b0d);">
+            <span class="wp-swatch-label">Forest Night</span>
+          </div>
+          <div class="wp-swatch" data-wp="lofi-purple" style="background:linear-gradient(135deg,#1a0a2e,#2d1b69,#1a0a3e);">
+            <span class="wp-swatch-label">Lo-fi Purple</span>
+          </div>
+          <div class="wp-swatch" data-wp="minimal-white" style="background:linear-gradient(135deg,#f8f9ff,#e8eaf6,#ede9fe);">
+            <span class="wp-swatch-label" style="color:#333;">Minimal White</span>
+          </div>
+          <div class="wp-swatch" data-wp="sunset-warm" style="background:linear-gradient(135deg,#2d1b0e,#7c2d12,#451a03);">
+            <span class="wp-swatch-label">Sunset Warm</span>
+          </div>
+          <div class="wp-swatch" data-wp="space-dark" style="background:linear-gradient(135deg,#030712,#111827,#0c0a1e);">
+            <span class="wp-swatch-label">Space Dark</span>
+          </div>
+          <div class="wp-swatch" data-wp="aurora" style="background:linear-gradient(135deg,#022c22,#064e3b,#0a4747);">
+            <span class="wp-swatch-label">Aurora</span>
+          </div>
+          <div class="wp-swatch" data-wp="midnight" style="background:linear-gradient(135deg,#0f172a,#1e1b4b,#0f172a);">
+            <span class="wp-swatch-label">Midnight</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="label-strong" style="margin-bottom:12px;">📁 Custom Image</div>
+        <div class="row" style="gap:10px;margin-bottom:12px;">
+          <input type="file" id="bg-image-picker" accept="image/jpeg,image/png,image/webp" style="display:none;">
+          <button class="btn btn-secondary btn-sm" id="btn-upload-bg">Upload Image</button>
+          <button class="btn btn-secondary btn-sm" id="btn-clear-bg">Clear Custom</button>
+          <span class="label" id="bg-file-name">No image uploaded</span>
+        </div>
+        <div class="label" id="bg-size-warn" style="color:var(--warn);display:none;">⚠️ Image &gt; 2MB — may impact performance</div>
+
+        <div class="slider-row">
+          <label>Blur</label>
+          <input type="range" id="blur-slider" min="0" max="20" value="0">
+          <span class="label" id="blur-label">0px</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== GOALS PAGE ========== -->
+    <div class="page" id="goals-page">
+      <div class="page-title">Study Goals</div>
+
+      <div class="card">
+        <div class="goal-header" id="goal-display">Set your goal below ↓</div>
+
+        <div class="row spaced">
+          <div class="label">Today's progress</div>
+          <div class="label" id="goal-progress-label">0 / 0 min</div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="goal-progress-bar" style="width:0%"></div>
+        </div>
+
+        <div class="row" style="margin-top:8px;gap:12px;">
+          <div class="streak-badge" id="streak-badge">🔥 0 day streak</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label-strong" style="margin-bottom:16px;">📝 Set Goals</div>
+        <div class="settings-field" style="margin-bottom:12px;">
+          <label>Session goal label</label>
+          <input type="text" class="input-text" id="goal-label" placeholder="e.g. Chapter 3 – Organic Chemistry" maxlength="80">
+        </div>
+        <div class="settings-field" style="margin-bottom:16px;">
+          <label>Daily target (minutes)</label>
+          <input type="number" class="input-text" id="daily-target" placeholder="e.g. 240" min="1" max="1440">
+        </div>
+        <button class="btn btn-primary btn-sm" id="btn-save-goals">💾 Save Goals</button>
+      </div>
+    </div>
+
+    <!-- ========== ANALYTICS PAGE ========== -->
+    <div class="page" id="analytics-page">
+      <div class="page-title">Study Analytics</div>
+
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-today">0m</div>
+          <div class="stat-label">Today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-week">0m</div>
+          <div class="stat-label">This Week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-total">0m</div>
+          <div class="stat-label">All Time</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-sessions">0</div>
+          <div class="stat-label">Sessions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-avg">0m</div>
+          <div class="stat-label">Avg Session</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-streak">0</div>
+          <div class="stat-label">Longest Streak</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-distractions">0</div>
+          <div class="stat-label">Distractions</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label-strong" style="margin-bottom:12px;">📅 Daily Study Time (last 30 days)</div>
+        <div class="bar-chart" id="bar-chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="label-strong" style="margin-bottom:12px;">📋 Session Log</div>
+        <div class="table-wrap">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Duration</th>
+                <th>Goal Label</th>
+                <th>Distractions</th>
+              </tr>
+            </thead>
+            <tbody id="log-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="row" style="gap:10px;margin-top:8px;">
+        <button class="btn btn-secondary btn-sm" id="btn-export">📥 Export JSON</button>
+        <button class="btn btn-danger btn-sm" id="btn-clear-data">🗑 Clear All Data</button>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- JS: load-order matters (storage → utils → sounds → modules → app) -->
+<script src="assets/js/storage.js"></script>
+<script src="assets/js/utils.js"></script>
+<script src="assets/sounds/chime.js"></script>
+<script src="assets/js/analytics.js"></script>
+<script src="assets/js/timer.js"></script>
+<script src="assets/js/camera.js"></script>
+<script src="assets/js/music.js"></script>
+<script src="assets/js/wallpaper.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
