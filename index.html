@@ -3,2344 +3,302 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Study Focus Timer – Pomodoro, webcam motion detection, music, goals and analytics. 100% client-side.">
-<title>StudyFocus – Pomodoro Timer</title>
+<meta name="description" content="Study Focus Timer – First-time setup wizard. 100% client-side, no backend.">
+<title>StudyFocus – Setup</title>
+<link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-/* ============================================================
-   RESET & ROOT VARIABLES
-   ============================================================ */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-:root {
-  --accent: #7c6af7;
-  --accent2: #a78bfa;
-  --bg: #0d0f1a;
-  --surface: rgba(255,255,255,0.06);
-  --surface2: rgba(255,255,255,0.10);
-  --border: rgba(255,255,255,0.12);
-  --text: #e8eaf6;
-  --text-muted: rgba(232,234,246,0.55);
-  --danger: #f87171;
-  --success: #4ade80;
-  --warn: #fbbf24;
-  --sidebar-w: 64px;
-  --sidebar-expanded: 220px;
-  --radius: 16px;
-  --glass: blur(18px) saturate(160%);
-  --transition: 0.25s cubic-bezier(.4,0,.2,1);
-}
-
-html.light {
-  --bg: #f0f2fb;
-  --surface: rgba(255,255,255,0.72);
-  --surface2: rgba(255,255,255,0.90);
-  --border: rgba(0,0,0,0.09);
-  --text: #1a1d2e;
-  --text-muted: rgba(26,29,46,0.55);
-}
-
-html, body {
-  height: 100%;
-  font-family: 'Inter', sans-serif;
-  color: var(--text);
-  background: var(--bg);
-  overflow-x: hidden;
-  transition: background var(--transition), color var(--transition);
-}
-
-/* ============================================================
-   BACKGROUND LAYER
-   ============================================================ */
-#bg-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  background: linear-gradient(135deg, #0d0f1a 0%, #1a1040 50%, #0a1628 100%);
-  background-size: 400% 400%;
-  animation: bgShift 20s ease infinite;
-  transition: background var(--transition), filter var(--transition);
-}
-#bg-layer.has-image {
-  background-size: cover !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
-}
-
-@keyframes bgShift {
-  0%,100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-/* Wallpaper presets */
-.wp-deep-ocean   { background: linear-gradient(135deg,#0d0f1a,#0a2a4a,#0d3b6e) !important; }
-.wp-forest-night { background: linear-gradient(135deg,#0a1f0a,#1a3a1a,#0d2b0d) !important; }
-.wp-lofi-purple  { background: linear-gradient(135deg,#1a0a2e,#2d1b69,#1a0a3e) !important; }
-.wp-minimal-white{ background: linear-gradient(135deg,#f8f9ff,#e8eaf6,#ede9fe) !important; }
-.wp-sunset-warm  { background: linear-gradient(135deg,#2d1b0e,#7c2d12,#451a03) !important; }
-.wp-space-dark   { background: linear-gradient(135deg,#030712,#111827,#0c0a1e) !important; }
-.wp-aurora       { background: linear-gradient(135deg,#022c22,#064e3b,#0a4747) !important; }
-.wp-midnight     { background: linear-gradient(135deg,#0f172a,#1e1b4b,#0f172a) !important; }
-
-/* ============================================================
-   LAYOUT
-   ============================================================ */
-#app {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  height: 100vh;
-  height: 100dvh;
-}
-
-/* ============================================================
-   SIDEBAR
-   ============================================================ */
-#sidebar {
-  width: var(--sidebar-w);
-  min-height: 100%;
-  background: var(--surface);
-  backdrop-filter: var(--glass);
-  -webkit-backdrop-filter: var(--glass);
-  border-right: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 16px 0;
-  gap: 4px;
-  transition: width var(--transition);
-  overflow: hidden;
-  z-index: 100;
-  flex-shrink: 0;
-}
-
-#sidebar.expanded { width: var(--sidebar-expanded); }
-
-.sidebar-logo {
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  font-size: 13px;
-  color: var(--accent2);
-  padding: 8px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  width: 100%;
-  text-align: center;
-  margin-bottom: 8px;
-}
-
-.nav-btn {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: calc(100% - 16px);
-  padding: 12px 10px;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  border-radius: 12px;
-  cursor: pointer;
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  transition: all var(--transition);
-  text-align: left;
-}
-.nav-btn:hover { background: var(--surface2); color: var(--text); }
-.nav-btn.active { background: var(--accent); color: #fff; }
-.nav-btn .nav-icon { font-size: 20px; flex-shrink: 0; min-width: 24px; text-align: center; }
-.nav-label { opacity: 0; transition: opacity var(--transition); }
-#sidebar.expanded .nav-label { opacity: 1; }
-
-.sidebar-bottom { margin-top: auto; display: flex; flex-direction: column; align-items: center; width: 100%; gap: 4px; }
-
-/* toggle sidebar btn */
-#sidebar-toggle {
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  font-size: 20px;
-  padding: 10px;
-  border-radius: 10px;
-  transition: all var(--transition);
-  width: calc(100% - 16px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-#sidebar-toggle:hover { background: var(--surface2); color: var(--text); }
-
-/* Theme toggle */
-#theme-toggle {
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  font-size: 20px;
-  padding: 10px;
-  border-radius: 10px;
-  transition: all var(--transition);
-}
-#theme-toggle:hover { background: var(--surface2); color: var(--text); }
-
-/* ============================================================
-   MAIN CONTENT
-   ============================================================ */
-#main {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.page { display: none; padding: 32px; max-width: 900px; margin: 0 auto; width: 100%; }
-.page.active { display: block; }
-
-.page-title {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 24px;
-  font-weight: 700;
-  margin-bottom: 24px;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* ============================================================
-   GLASS CARD
-   ============================================================ */
-.card {
-  background: var(--surface);
-  backdrop-filter: var(--glass);
-  -webkit-backdrop-filter: var(--glass);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 24px;
-  margin-bottom: 20px;
-  transition: background var(--transition), border var(--transition);
-}
-
-/* ============================================================
-   TIMER PAGE
-   ============================================================ */
-#timer-page .timer-tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 24px;
-}
-.timer-tab {
-  padding: 8px 20px;
-  border: 1px solid var(--border);
-  border-radius: 50px;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  transition: all var(--transition);
-}
-.timer-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-.timer-tab:hover:not(.active) { background: var(--surface2); color: var(--text); }
-
-.timer-center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 24px;
-}
-
-/* SVG Ring */
-.ring-wrapper {
-  position: relative;
-  width: 280px;
-  height: 280px;
-}
-.ring-wrapper svg {
-  transform: rotate(-90deg);
-  width: 100%;
-  height: 100%;
-}
-.ring-bg { fill: none; stroke: var(--surface2); stroke-width: 10; }
-.ring-progress {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 10;
-  stroke-linecap: round;
-  stroke-dasharray: 753.98;
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 1s linear, stroke var(--transition);
-  filter: drop-shadow(0 0 8px var(--accent));
-}
-.ring-progress.break { stroke: var(--success); filter: drop-shadow(0 0 8px var(--success)); }
-.ring-progress.paused { stroke: var(--warn); filter: drop-shadow(0 0 8px var(--warn)); }
-
-.ring-label {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-}
-.ring-time {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 52px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -2px;
-}
-.ring-state {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-top: 6px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-.ring-session-label {
-  font-size: 11px;
-  color: var(--accent2);
-  margin-top: 4px;
-  max-width: 200px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.timer-controls {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-
-.btn {
-  padding: 12px 28px;
-  border: none;
-  border-radius: 50px;
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all var(--transition);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.btn-primary { background: var(--accent); color: #fff; }
-.btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
-.btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
-.btn-secondary:hover { background: var(--border); transform: translateY(-1px); }
-.btn-danger { background: var(--danger); color: #fff; }
-.btn-danger:hover { opacity: 0.85; }
-.btn-sm { padding: 8px 16px; font-size: 12px; }
-.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
-
-/* Session counter */
-.session-dots {
-  display: flex;
-  gap: 6px;
-}
-.session-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--border);
-  transition: background var(--transition);
-}
-.session-dot.done { background: var(--accent); }
-
-/* Timer settings */
-.settings-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 12px;
-}
-.settings-field { display: flex; flex-direction: column; gap: 6px; }
-.settings-field label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
-.settings-field input[type="number"] {
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 14px;
-  color: var(--text);
-  font-size: 15px;
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 600;
-  width: 100%;
-  transition: border var(--transition);
-}
-.settings-field input[type="number"]:focus { outline: none; border-color: var(--accent); }
-
-/* ============================================================
-   WEBCAM
-   ============================================================ */
-#webcam-overlay {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  z-index: 500;
-  display: none;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-}
-#webcam-overlay.visible { display: flex; }
-
-#webcam-preview {
-  width: 160px;
-  height: 120px;
-  object-fit: cover;
-  border-radius: 12px;
-  border: 2px solid var(--border);
-  background: #000;
-}
-#webcam-canvas { display: none; }
-
-.motion-status {
-  background: var(--surface);
-  backdrop-filter: var(--glass);
-  -webkit-backdrop-filter: var(--glass);
-  border: 1px solid var(--border);
-  border-radius: 50px;
-  padding: 4px 12px;
-  font-size: 11px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.local-badge {
-  background: rgba(74,222,128,0.15);
-  color: var(--success);
-  border: 1px solid rgba(74,222,128,0.3);
-  border-radius: 50px;
-  padding: 3px 10px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-}
-
-/* Webcam section in sidebar page */
-.slider-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.slider-row label { font-size: 12px; color: var(--text-muted); min-width: 70px; }
-input[type="range"] {
-  flex: 1;
-  accent-color: var(--accent);
-  height: 4px;
-  cursor: pointer;
-}
-
-/* ============================================================
-   MUSIC PAGE
-   ============================================================ */
-.tab-bar {
-  display: flex;
-  gap: 4px;
-  background: var(--surface2);
-  border-radius: 12px;
-  padding: 4px;
-  margin-bottom: 20px;
-}
-.tab-item {
-  flex: 1;
-  padding: 10px;
-  text-align: center;
-  border: none;
-  background: transparent;
-  border-radius: 8px;
-  color: var(--text-muted);
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all var(--transition);
-}
-.tab-item.active { background: var(--accent); color: #fff; }
-.tab-content { display: none; }
-.tab-content.active { display: block; }
-
-.input-row {
-  display: flex;
-  gap: 8px;
-}
-.input-text {
-  flex: 1;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 14px;
-  color: var(--text);
-  font-size: 14px;
-  font-family: 'Inter', sans-serif;
-  transition: border var(--transition);
-}
-.input-text:focus { outline: none; border-color: var(--accent); }
-.input-text::placeholder { color: var(--text-muted); }
-
-#yt-frame-container {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16/9;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #000;
-  margin-top: 12px;
-}
-#yt-frame-container iframe {
-  width: 100%;
-  height: 100%;
-  border: none;
-}
-.yt-title { font-size: 13px; color: var(--text-muted); margin-top: 8px; min-height: 20px; }
-
-/* Playlist */
-.playlist {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 220px;
-  overflow-y: auto;
-  margin-top: 12px;
-}
-.playlist::-webkit-scrollbar { width: 4px; }
-.playlist::-webkit-scrollbar-track { background: transparent; }
-.playlist::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
-.playlist-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: var(--surface2);
-  cursor: pointer;
-  transition: all var(--transition);
-}
-.playlist-item:hover { background: var(--border); }
-.playlist-item.playing { background: rgba(124,106,247,0.2); border: 1px solid rgba(124,106,247,0.4); }
-.playlist-item .track-name { flex: 1; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.playlist-item .track-remove { color: var(--text-muted); cursor: pointer; font-size: 16px; opacity: 0.6; transition: opacity var(--transition); }
-.playlist-item .track-remove:hover { opacity: 1; color: var(--danger); }
-
-/* Drop zone */
-.drop-zone {
-  border: 2px dashed var(--border);
-  border-radius: 12px;
-  padding: 32px;
-  text-align: center;
-  cursor: pointer;
-  transition: all var(--transition);
-  color: var(--text-muted);
-}
-.drop-zone:hover, .drop-zone.dragover {
-  border-color: var(--accent);
-  background: rgba(124,106,247,0.08);
-  color: var(--text);
-}
-.drop-zone input { display: none; }
-
-/* Audio controls */
-.audio-controls {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  flex-wrap: wrap;
-}
-.control-btn {
-  background: none;
-  border: none;
-  color: var(--text);
-  cursor: pointer;
-  font-size: 22px;
-  padding: 6px;
-  border-radius: 8px;
-  transition: all var(--transition);
-  line-height: 1;
-}
-.control-btn:hover { background: var(--surface2); }
-.control-btn.active { color: var(--accent); }
-
-/* ============================================================
-   WALLPAPER PAGE
-   ============================================================ */
-.wp-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 12px;
-  margin-bottom: 12px;
-}
-.wp-swatch {
-  aspect-ratio: 16/9;
-  border-radius: 12px;
-  cursor: pointer;
-  border: 3px solid transparent;
-  transition: all var(--transition);
-  display: flex;
-  align-items: flex-end;
-  padding: 8px;
-  overflow: hidden;
-  position: relative;
-}
-.wp-swatch:hover { transform: scale(1.04); }
-.wp-swatch.active { border-color: var(--accent); }
-.wp-swatch-label {
-  font-size: 10px;
-  font-weight: 600;
-  color: rgba(255,255,255,0.9);
-  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-  background: rgba(0,0,0,0.4);
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-/* ============================================================
-   GOALS PAGE
-   ============================================================ */
-.goal-header {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--accent2);
-  margin-bottom: 8px;
-  min-height: 30px;
-}
-.progress-bar-wrap {
-  height: 8px;
-  background: var(--surface2);
-  border-radius: 4px;
-  overflow: hidden;
-  margin: 12px 0;
-}
-.progress-bar-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--accent2));
-  border-radius: 4px;
-  transition: width var(--transition);
-  min-width: 0;
-}
-.streak-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(251,191,36,0.15);
-  color: var(--warn);
-  border: 1px solid rgba(251,191,36,0.3);
-  border-radius: 50px;
-  padding: 6px 14px;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-/* ============================================================
-   ANALYTICS PAGE
-   ============================================================ */
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-  margin-bottom: 20px;
-}
-.stat-card {
-  background: var(--surface2);
-  border-radius: 12px;
-  padding: 16px;
-  text-align: center;
-}
-.stat-card .stat-value {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--accent2);
-}
-.stat-card .stat-label { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
-
-/* Bar chart */
-.bar-chart {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  height: 120px;
-  padding: 8px 0 0;
-  overflow-x: auto;
-}
-.bar-chart::-webkit-scrollbar { height: 4px; }
-.bar-chart::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
-.bar-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-.bar-fill {
-  width: 20px;
-  border-radius: 4px 4px 0 0;
-  background: linear-gradient(180deg, var(--accent2), var(--accent));
-  min-height: 2px;
-  transition: height 0.4s ease;
-  cursor: pointer;
-  position: relative;
-}
-.bar-fill:hover::after {
-  content: attr(data-tip);
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 2px 6px;
-  font-size: 10px;
-  white-space: nowrap;
-  color: var(--text);
-  pointer-events: none;
-}
-.bar-label { font-size: 9px; color: var(--text-muted); writing-mode: vertical-rl; transform: rotate(180deg); max-height: 30px; overflow: hidden; }
-
-/* Session log table */
-.log-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-.log-table th {
-  text-align: left;
-  padding: 8px 12px;
-  color: var(--text-muted);
-  font-weight: 500;
-  border-bottom: 1px solid var(--border);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-.log-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
-}
-.log-table tr:last-child td { border-bottom: none; }
-.log-table tr:hover td { background: var(--surface2); }
-
-.table-wrap { max-height: 280px; overflow-y: auto; border-radius: 10px; border: 1px solid var(--border); }
-.table-wrap::-webkit-scrollbar { width: 4px; }
-.table-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
-/* ============================================================
-   MISC COMPONENTS
-   ============================================================ */
-.toggle-switch {
-  position: relative;
-  width: 44px;
-  height: 24px;
-  display: inline-block;
-  flex-shrink: 0;
-}
-.toggle-switch input { opacity: 0; width: 0; height: 0; }
-.toggle-slider {
-  position: absolute;
-  inset: 0;
-  background: var(--surface2);
-  border-radius: 12px;
-  cursor: pointer;
-  transition: background var(--transition);
-  border: 1px solid var(--border);
-}
-.toggle-slider::after {
-  content: '';
-  position: absolute;
-  width: 18px;
-  height: 18px;
-  left: 2px;
-  top: 2px;
-  background: #fff;
-  border-radius: 50%;
-  transition: transform var(--transition);
-}
-.toggle-switch input:checked + .toggle-slider { background: var(--accent); }
-.toggle-switch input:checked + .toggle-slider::after { transform: translateX(20px); }
-
-.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.row.spaced { justify-content: space-between; }
-
-.label { font-size: 13px; color: var(--text-muted); }
-.label-strong { font-size: 13px; font-weight: 600; }
-
-.divider { height: 1px; background: var(--border); margin: 16px 0; }
-
-/* Notification toast */
-#toast {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  z-index: 9999;
-  background: var(--surface);
-  backdrop-filter: var(--glass);
-  -webkit-backdrop-filter: var(--glass);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 14px 20px;
-  font-size: 14px;
-  max-width: 300px;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateY(-10px);
-  transition: all 0.3s ease;
-}
-#toast.show { opacity: 1; transform: translateY(0); }
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
-@media (max-width: 640px) {
-  #sidebar { width: 56px; }
-  #sidebar.expanded { width: 200px; position: fixed; height: 100%; box-shadow: 4px 0 20px rgba(0,0,0,0.4); }
-  .page { padding: 16px; }
-  .ring-wrapper { width: 220px; height: 220px; }
-  .ring-time { font-size: 40px; }
-  .stats-grid { grid-template-columns: repeat(2, 1fr); }
-  .settings-row { grid-template-columns: repeat(2, 1fr); }
-  #webcam-preview { width: 120px; height: 90px; }
-}
-
-/* Scrollbar global */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-
-/* Confirmation dialog overlay */
-#confirm-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.6);
-  z-index: 9000;
-  align-items: center;
-  justify-content: center;
-  backdrop-filter: blur(4px);
-}
-#confirm-overlay.show { display: flex; }
-#confirm-box {
-  background: var(--surface);
-  backdrop-filter: var(--glass);
-  -webkit-backdrop-filter: var(--glass);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 32px;
-  max-width: 360px;
-  width: 90%;
-  text-align: center;
-}
-#confirm-box p { margin-bottom: 20px; line-height: 1.5; }
-#confirm-box .btn-row { display: flex; gap: 10px; justify-content: center; }
-
-/* Volume control */
-.volume-row { display: flex; align-items: center; gap: 10px; }
-.volume-icon { font-size: 18px; }
-
-/* Accent theme swatches per wallpaper */
-.accent-dot {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  cursor: pointer;
-  border: 2px solid transparent;
-  transition: all var(--transition);
-  flex-shrink: 0;
-}
-.accent-dot.active { border-color: var(--text); transform: scale(1.2); }
-
-/* Pulse animation for recording indicator */
-@keyframes pulse {
-  0%,100% { opacity: 1; }
-  50% { opacity: 0.4; }
-}
-.pulse { animation: pulse 1.5s ease infinite; }
-
-/* ============================================================
-   NO-CAMERA STATE
-   ============================================================ */
-.permission-denied {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 32px;
-  gap: 12px;
-  text-align: center;
-  color: var(--text-muted);
-}
-.permission-denied .big-icon { font-size: 48px; }
-</style>
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/setup.css">
 </head>
 <body>
 
-<!-- Background layer -->
+<!-- Animated background -->
 <div id="bg-layer"></div>
 
-<!-- Webcam overlay (fixed bottom-right) -->
-<div id="webcam-overlay">
-  <video id="webcam-preview" autoplay muted playsinline></video>
-  <canvas id="webcam-canvas"></canvas>
-  <div class="motion-status" id="motion-status">🟢 Focused</div>
-  <span class="local-badge">📷 Camera is LOCAL ONLY</span>
-</div>
-
-<!-- Toast notification -->
+<!-- Toast (for error messages during setup) -->
 <div id="toast"></div>
 
-<!-- Confirm dialog -->
-<div id="confirm-overlay">
-  <div id="confirm-box">
-    <p id="confirm-msg"></p>
-    <div class="btn-row">
-      <button class="btn btn-secondary" id="confirm-no">Cancel</button>
-      <button class="btn btn-primary" id="confirm-yes">Confirm</button>
+<div id="setup-wrapper">
+  <div class="setup-container">
+
+    <!-- Progress indicator -->
+    <div class="setup-progress">
+      <div class="setup-step-dot active" id="dot-1">1</div>
+      <div class="setup-step-line" id="line-1"></div>
+      <div class="setup-step-dot" id="dot-2">2</div>
+      <div class="setup-step-line" id="line-2"></div>
+      <div class="setup-step-dot" id="dot-3">3</div>
+      <div class="setup-step-line" id="line-3"></div>
+      <div class="setup-step-dot" id="dot-4">4</div>
+      <div class="setup-step-line" id="line-4"></div>
+      <div class="setup-step-dot" id="dot-5">5</div>
+      <div class="setup-step-line" id="line-5"></div>
+      <div class="setup-step-dot" id="dot-6">6</div>
     </div>
-  </div>
-</div>
 
-<!-- App -->
-<div id="app">
-  <!-- SIDEBAR -->
-  <nav id="sidebar">
-    <div class="sidebar-logo">SF</div>
-    <button class="nav-btn active" data-page="timer-page">
-      <span class="nav-icon">⏱</span>
-      <span class="nav-label">Timer</span>
-    </button>
-    <button class="nav-btn" data-page="webcam-page">
-      <span class="nav-icon">📷</span>
-      <span class="nav-label">Webcam</span>
-    </button>
-    <button class="nav-btn" data-page="music-page">
-      <span class="nav-icon">🎵</span>
-      <span class="nav-label">Music</span>
-    </button>
-    <button class="nav-btn" data-page="wallpaper-page">
-      <span class="nav-icon">🖼</span>
-      <span class="nav-label">Wallpaper</span>
-    </button>
-    <button class="nav-btn" data-page="goals-page">
-      <span class="nav-icon">🎯</span>
-      <span class="nav-label">Goals</span>
-    </button>
-    <button class="nav-btn" data-page="analytics-page">
-      <span class="nav-icon">📊</span>
-      <span class="nav-label">Analytics</span>
-    </button>
+    <div class="setup-card">
 
-    <div class="sidebar-bottom">
-      <button id="theme-toggle" title="Toggle light/dark">🌙</button>
-      <button id="sidebar-toggle" title="Expand sidebar">☰</button>
-    </div>
-  </nav>
-
-  <!-- MAIN CONTENT -->
-  <div id="main">
-
-    <!-- ========== TIMER PAGE ========== -->
-    <div class="page active" id="timer-page">
-      <div class="page-title">Focus Timer</div>
-
-      <div class="card">
-        <div class="timer-tabs">
-          <button class="timer-tab active" data-mode="focus">🎯 Focus</button>
-          <button class="timer-tab" data-mode="short">☕ Short Break</button>
-          <button class="timer-tab" data-mode="long">🌿 Long Break</button>
+      <!-- ── STEP 1: Welcome + Camera ── -->
+      <div class="setup-step active" id="step-1">
+        <span class="setup-icon">👋</span>
+        <div class="setup-title">Welcome to StudyFocus</div>
+        <div class="setup-subtitle">
+          A distraction-free Pomodoro timer with webcam presence detection, music, and study analytics — 
+          100% in your browser. <strong>No data ever leaves your device.</strong>
         </div>
 
-        <div class="timer-center">
-          <div class="ring-wrapper">
-            <svg viewBox="0 0 260 260">
-              <circle class="ring-bg" cx="130" cy="130" r="120"/>
-              <circle class="ring-progress" id="ring-progress" cx="130" cy="130" r="120"/>
-            </svg>
-            <div class="ring-label">
-              <div class="ring-time" id="ring-time">25:00</div>
-              <div class="ring-state" id="ring-state">Idle</div>
-              <div class="ring-session-label" id="ring-session-label"></div>
-            </div>
-          </div>
+        <div class="setup-subtitle" style="margin-bottom:16px;">
+          📷 <strong>Webcam (optional):</strong> Used only for motion detection. 
+          All video processing is local — nothing is recorded, uploaded, or shared.
+        </div>
 
-          <div class="session-dots" id="session-dots">
-            <div class="session-dot"></div>
-            <div class="session-dot"></div>
-            <div class="session-dot"></div>
-            <div class="session-dot"></div>
-          </div>
+        <button class="btn btn-primary" id="btn-grant-camera" style="margin-bottom:12px;width:100%;justify-content:center;">
+          📷 Grant Camera Access
+        </button>
 
-          <div class="timer-controls">
-            <button class="btn btn-secondary btn-sm" id="btn-reset" title="Reset">↺ Reset</button>
-            <button class="btn btn-primary" id="btn-start">▶ Start</button>
-            <button class="btn btn-secondary btn-sm" id="btn-skip" title="Skip">Skip ›</button>
-          </div>
+        <video id="setup-camera-preview" autoplay muted playsinline></video>
+
+        <div id="camera-status-granted" class="camera-granted-badge" style="display:none;">
+          ✅ Camera access granted
+        </div>
+        <div id="camera-status-denied" class="camera-denied-badge" style="display:none;">
+          ⚠️ Camera denied — you can still use the app without it
+        </div>
+
+        <div class="setup-nav">
+          <button class="btn btn-secondary" id="btn-s1-skip">Skip Camera →</button>
+          <button class="btn btn-primary" id="btn-s1-next">Next →</button>
         </div>
       </div>
 
-      <!-- Timer Settings -->
-      <div class="card">
-        <div class="label-strong" style="margin-bottom:16px;">⚙️ Timer Settings</div>
-        <div class="settings-row">
-          <div class="settings-field">
-            <label>Focus (min)</label>
-            <input type="number" id="set-focus" value="25" min="1" max="120">
-          </div>
-          <div class="settings-field">
-            <label>Short Break (min)</label>
-            <input type="number" id="set-short" value="5" min="1" max="60">
-          </div>
-          <div class="settings-field">
-            <label>Long Break (min)</label>
-            <input type="number" id="set-long" value="15" min="1" max="120">
-          </div>
-          <div class="settings-field">
-            <label>Sessions before long</label>
-            <input type="number" id="set-sessions" value="4" min="1" max="10">
-          </div>
+      <!-- ── STEP 2: Timer Configuration ── -->
+      <div class="setup-step" id="step-2">
+        <span class="setup-icon">⏱</span>
+        <div class="setup-title">Timer Configuration</div>
+        <div class="setup-subtitle">
+          Customise your Pomodoro sessions. These can be changed later in Settings.
         </div>
-        <div style="margin-top:12px;">
-          <button class="btn btn-secondary btn-sm" id="btn-save-settings">💾 Save Settings</button>
-        </div>
-      </div>
 
-      <!-- Auto-advance toggle -->
-      <div class="card">
-        <div class="row spaced">
-          <span class="label-strong">Auto-advance to next session</span>
-          <label class="toggle-switch">
-            <input type="checkbox" id="toggle-autoadvance" checked>
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-        <div style="height:12px;"></div>
-        <div class="row spaced">
-          <span class="label-strong">Sound chime on session end</span>
-          <label class="toggle-switch">
-            <input type="checkbox" id="toggle-sound" checked>
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-      </div>
-    </div>
-
-    <!-- ========== WEBCAM PAGE ========== -->
-    <div class="page" id="webcam-page">
-      <div class="page-title">Webcam Motion Detection</div>
-
-      <div class="card">
-        <div class="row spaced" style="margin-bottom:16px;">
-          <div>
-            <div class="label-strong">Enable Webcam Monitor</div>
-            <div class="label" style="margin-top:4px;">Pauses timer when motion is detected</div>
+        <div class="setup-field">
+          <div class="setup-field-label">
+            <span>Focus session duration</span>
+            <span id="s2-focus-val">25 min</span>
           </div>
+          <input type="range" class="setup-range" id="s2-focus" min="5" max="120" value="25">
+        </div>
+
+        <div class="setup-field">
+          <div class="setup-field-label">
+            <span>Short break</span>
+            <span id="s2-short-val">5 min</span>
+          </div>
+          <input type="range" class="setup-range" id="s2-short" min="1" max="30" value="5">
+        </div>
+
+        <div class="setup-field">
+          <div class="setup-field-label">
+            <span>Long break</span>
+            <span id="s2-long-val">15 min</span>
+          </div>
+          <input type="range" class="setup-range" id="s2-long" min="5" max="60" value="15">
+        </div>
+
+        <div class="setup-field">
+          <div class="setup-field-label">
+            <span>Sessions before long break</span>
+            <span id="s2-sessions-val">4</span>
+          </div>
+          <input type="range" class="setup-range" id="s2-sessions" min="1" max="8" value="4">
+        </div>
+
+        <div class="setup-toggle-row">
+          <span class="label-strong">Auto-start next session</span>
           <label class="toggle-switch">
-            <input type="checkbox" id="toggle-webcam">
+            <input type="checkbox" id="s2-auto" checked>
             <span class="toggle-slider"></span>
           </label>
         </div>
 
-        <div id="webcam-status-box">
-          <div class="permission-denied" id="webcam-denied" style="display:none;">
-            <div class="big-icon">🚫</div>
-            <div>Camera permission denied</div>
-            <div class="label">Please allow camera access in your browser settings and refresh</div>
+        <div class="setup-toggle-row">
+          <span class="label-strong">Sound alerts on session end</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="s2-sound" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="setup-nav">
+          <button class="btn btn-secondary" id="btn-s2-back">← Back</button>
+          <button class="btn btn-primary" id="btn-s2-next">Next →</button>
+        </div>
+      </div>
+
+      <!-- ── STEP 3: Daily Study Goal ── -->
+      <div class="setup-step" id="step-3">
+        <span class="setup-icon">🎯</span>
+        <div class="setup-title">Daily Study Goal</div>
+        <div class="setup-subtitle">
+          Set a daily study target and track your streaks over time.
+        </div>
+
+        <div class="setup-field">
+          <div class="setup-field-label">
+            <span>Daily study target (hours)</span>
           </div>
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:4px;">
+            <input type="range" class="setup-range" id="s3-target" min="1" max="12" value="2" style="flex:1;">
+            <input type="number" id="s3-target-num" value="2" min="1" max="12"
+              style="width:64px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--text);font-size:15px;font-family:'Space Grotesk',sans-serif;font-weight:700;text-align:center;">
+          </div>
+        </div>
+
+        <div class="setup-field">
+          <div class="setup-field-label" style="margin-bottom:8px;">Study days</div>
+          <div class="day-toggles">
+            <button class="day-btn active" data-day="Mon">Mon</button>
+            <button class="day-btn active" data-day="Tue">Tue</button>
+            <button class="day-btn active" data-day="Wed">Wed</button>
+            <button class="day-btn active" data-day="Thu">Thu</button>
+            <button class="day-btn active" data-day="Fri">Fri</button>
+            <button class="day-btn" data-day="Sat">Sat</button>
+            <button class="day-btn" data-day="Sun">Sun</button>
+          </div>
+        </div>
+
+        <div class="setup-field">
+          <div class="setup-field-label" style="margin-bottom:6px;">Goal label</div>
+          <input type="text" class="setup-input" id="s3-label"
+            placeholder='e.g. NEET Prep, JEE 2025, DSA Practice' maxlength="60">
+        </div>
+
+        <div class="setup-field">
+          <div class="setup-field-label" style="margin-bottom:6px;">Streak tracking start date</div>
+          <input type="date" class="setup-input" id="s3-start-date">
+        </div>
+
+        <div class="setup-nav">
+          <button class="btn btn-secondary" id="btn-s3-back">← Back</button>
+          <button class="btn btn-primary" id="btn-s3-next">Next →</button>
+        </div>
+      </div>
+
+      <!-- ── STEP 4: Security PIN ── -->
+      <div class="setup-step" id="step-4">
+        <span class="setup-icon">🔐</span>
+        <div class="setup-title">Security PIN (Optional)</div>
+        <div class="setup-subtitle">
+          Set a 4-digit PIN to protect your settings and analytics. 
+          The PIN is hashed with SHA-256 — only the hash is stored, never the raw PIN.
+        </div>
+
+        <div class="label" style="margin-bottom:8px;text-align:center;">Enter PIN</div>
+        <div class="pin-inputs">
+          <input class="pin-digit" type="password" inputmode="numeric" maxlength="1" autocomplete="off">
+          <input class="pin-digit" type="password" inputmode="numeric" maxlength="1" autocomplete="off">
+          <input class="pin-digit" type="password" inputmode="numeric" maxlength="1" autocomplete="off">
+          <input class="pin-digit" type="password" inputmode="numeric" maxlength="1" autocomplete="off">
+        </div>
+
+        <div class="label" style="margin:16px 0 8px;text-align:center;">Confirm PIN</div>
+        <div class="pin-inputs">
+          <input class="pin-digit-confirm" type="password" inputmode="numeric" maxlength="1" autocomplete="off">
+          <input class="pin-digit-confirm" type="password" inputmode="numeric" maxlength="1" autocomplete="off">
+          <input class="pin-digit-confirm" type="password" inputmode="numeric" maxlength="1" autocomplete="off">
+          <input class="pin-digit-confirm" type="password" inputmode="numeric" maxlength="1" autocomplete="off">
+        </div>
+
+        <div id="pin-error" style="text-align:center;font-size:13px;min-height:20px;margin-top:8px;"></div>
+
+        <div class="setup-nav">
+          <button class="btn btn-secondary" id="btn-s4-back">← Back</button>
+          <button class="btn btn-secondary" id="btn-s4-skip">Skip PIN</button>
+          <button class="btn btn-primary" id="btn-s4-next">Next →</button>
+        </div>
+      </div>
+
+      <!-- ── STEP 5: Appearance ── -->
+      <div class="setup-step" id="step-5">
+        <span class="setup-icon">🎨</span>
+        <div class="setup-title">Appearance</div>
+        <div class="setup-subtitle">Pick a theme to make the app yours.</div>
+
+        <div class="label-strong" style="margin-bottom:10px;">Wallpaper preset</div>
+        <div class="setup-wp-grid">
+          <div class="setup-wp-swatch active" data-wp="deep-ocean"
+               style="background:linear-gradient(135deg,#0d0f1a,#0a2a4a,#0d3b6e);">
+            <span class="setup-wp-swatch-label">Deep Ocean</span>
+          </div>
+          <div class="setup-wp-swatch" data-wp="forest-night"
+               style="background:linear-gradient(135deg,#0a1f0a,#1a3a1a,#0d2b0d);">
+            <span class="setup-wp-swatch-label">Forest Night</span>
+          </div>
+          <div class="setup-wp-swatch" data-wp="lofi-purple"
+               style="background:linear-gradient(135deg,#1a0a2e,#2d1b69,#1a0a3e);">
+            <span class="setup-wp-swatch-label">Lo-fi Purple</span>
+          </div>
+          <div class="setup-wp-swatch" data-wp="minimal-white"
+               style="background:linear-gradient(135deg,#f8f9ff,#e8eaf6,#ede9fe);">
+            <span class="setup-wp-swatch-label" style="color:#333;">Minimal White</span>
+          </div>
+          <div class="setup-wp-swatch" data-wp="sunset-warm"
+               style="background:linear-gradient(135deg,#2d1b0e,#7c2d12,#451a03);">
+            <span class="setup-wp-swatch-label">Sunset Warm</span>
+          </div>
+          <div class="setup-wp-swatch" data-wp="space-dark"
+               style="background:linear-gradient(135deg,#030712,#111827,#0c0a1e);">
+            <span class="setup-wp-swatch-label">Space Dark</span>
+          </div>
+        </div>
+
+        <div class="setup-toggle-row">
+          <span class="label-strong">Dark mode</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="s5-darkmode" checked>
+            <span class="toggle-slider"></span>
+          </label>
         </div>
 
         <div class="divider"></div>
 
-        <div class="row spaced" style="margin-bottom:16px;">
-          <span class="label-strong">Show camera preview</span>
-          <label class="toggle-switch">
-            <input type="checkbox" id="toggle-preview" checked>
-            <span class="toggle-slider"></span>
-          </label>
+        <div class="label-strong" style="margin-bottom:10px;">Font size</div>
+        <div class="font-size-btns">
+          <button class="font-size-btn" data-size="small" style="font-size:12px;">Small</button>
+          <button class="font-size-btn active" data-size="medium" style="font-size:15px;">Medium</button>
+          <button class="font-size-btn" data-size="large" style="font-size:18px;">Large</button>
         </div>
 
-        <div class="slider-row" style="margin-bottom:12px;">
-          <label>Sensitivity</label>
-          <input type="range" id="motion-sensitivity" min="1" max="100" value="30">
-          <span class="label" id="sensitivity-label">Medium</span>
-        </div>
-
-        <div class="slider-row">
-          <label>Grace period</label>
-          <input type="range" id="grace-period" min="1" max="10" value="3">
-          <span class="label" id="grace-label">3s</span>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="row" style="gap:8px;">
-          <span class="local-badge">📷 Camera is LOCAL ONLY</span>
-          <span class="label">All processing is done 100% in your browser. No video data is ever sent anywhere.</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- ========== MUSIC PAGE ========== -->
-    <div class="page" id="music-page">
-      <div class="page-title">Music Player</div>
-
-      <div class="card">
-        <div class="tab-bar">
-          <button class="tab-item active" data-tab="yt-tab">▶️ YouTube</button>
-          <button class="tab-item" data-tab="local-tab">🎵 Local Files</button>
-        </div>
-
-        <!-- YouTube Tab -->
-        <div class="tab-content active" id="yt-tab">
-          <div class="input-row">
-            <input type="text" class="input-text" id="yt-url" placeholder="Paste YouTube URL or playlist...">
-            <button class="btn btn-primary btn-sm" id="btn-yt-load">Load</button>
-          </div>
-          <div class="yt-title" id="yt-title">No video loaded</div>
-          <div id="yt-frame-container" style="display:none;">
-            <iframe id="yt-frame" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-          </div>
-          <div class="divider"></div>
-          <div class="volume-row">
-            <span class="volume-icon">🔊</span>
-            <span class="label" style="min-width:60px;">YT Volume</span>
-            <input type="range" id="yt-volume" min="0" max="100" value="70" style="flex:1;">
-            <span class="label" id="yt-vol-label">70%</span>
-          </div>
-        </div>
-
-        <!-- Local Files Tab -->
-        <div class="tab-content" id="local-tab">
-          <label class="drop-zone" id="drop-zone">
-            <div style="font-size:32px;margin-bottom:8px;">🎵</div>
-            <div class="label-strong">Drop audio files here</div>
-            <div class="label" style="margin-top:4px;">.mp3, .wav, .ogg, .m4a, .flac</div>
-            <input type="file" id="file-picker" multiple accept="audio/*">
-          </label>
-
-          <div class="audio-controls">
-            <button class="control-btn" id="btn-prev" title="Previous">⏮</button>
-            <button class="control-btn" id="btn-play-local" title="Play/Pause">▶️</button>
-            <button class="control-btn" id="btn-next" title="Next">⏭</button>
-            <button class="control-btn" id="btn-shuffle" title="Shuffle">🔀</button>
-            <button class="control-btn" id="btn-loop" title="Loop">🔁</button>
-            <div style="flex:1;"></div>
-            <span class="volume-icon">🔊</span>
-            <input type="range" id="local-volume" min="0" max="1" step="0.01" value="0.7" style="width:80px;">
-          </div>
-
-          <audio id="audio-player"></audio>
-
-          <div class="label" id="now-playing" style="text-align:center;padding:4px 0;min-height:20px;"></div>
-
-          <div class="playlist" id="playlist"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ========== WALLPAPER PAGE ========== -->
-    <div class="page" id="wallpaper-page">
-      <div class="page-title">Wallpaper &amp; Background</div>
-
-      <div class="card">
-        <div class="label-strong" style="margin-bottom:16px;">🎨 Presets</div>
-        <div class="wp-grid" id="wp-grid">
-          <div class="wp-swatch active" data-wp="deep-ocean" style="background:linear-gradient(135deg,#0d0f1a,#0a2a4a,#0d3b6e);">
-            <span class="wp-swatch-label">Deep Ocean</span>
-          </div>
-          <div class="wp-swatch" data-wp="forest-night" style="background:linear-gradient(135deg,#0a1f0a,#1a3a1a,#0d2b0d);">
-            <span class="wp-swatch-label">Forest Night</span>
-          </div>
-          <div class="wp-swatch" data-wp="lofi-purple" style="background:linear-gradient(135deg,#1a0a2e,#2d1b69,#1a0a3e);">
-            <span class="wp-swatch-label">Lo-fi Purple</span>
-          </div>
-          <div class="wp-swatch" data-wp="minimal-white" style="background:linear-gradient(135deg,#f8f9ff,#e8eaf6,#ede9fe);">
-            <span class="wp-swatch-label" style="color:#333;">Minimal White</span>
-          </div>
-          <div class="wp-swatch" data-wp="sunset-warm" style="background:linear-gradient(135deg,#2d1b0e,#7c2d12,#451a03);">
-            <span class="wp-swatch-label">Sunset Warm</span>
-          </div>
-          <div class="wp-swatch" data-wp="space-dark" style="background:linear-gradient(135deg,#030712,#111827,#0c0a1e);">
-            <span class="wp-swatch-label">Space Dark</span>
-          </div>
-          <div class="wp-swatch" data-wp="aurora" style="background:linear-gradient(135deg,#022c22,#064e3b,#0a4747);">
-            <span class="wp-swatch-label">Aurora</span>
-          </div>
-          <div class="wp-swatch" data-wp="midnight" style="background:linear-gradient(135deg,#0f172a,#1e1b4b,#0f172a);">
-            <span class="wp-swatch-label">Midnight</span>
-          </div>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="label-strong" style="margin-bottom:12px;">📁 Custom Image</div>
-        <div class="row" style="gap:10px;margin-bottom:12px;">
-          <input type="file" id="bg-image-picker" accept="image/jpeg,image/png,image/webp" style="display:none;">
-          <button class="btn btn-secondary btn-sm" id="btn-upload-bg">Upload Image</button>
-          <button class="btn btn-secondary btn-sm" id="btn-clear-bg">Clear Custom</button>
-          <span class="label" id="bg-file-name">No image uploaded</span>
-        </div>
-        <div class="label" id="bg-size-warn" style="color:var(--warn);display:none;">⚠️ Image &gt; 2MB — may impact performance</div>
-
-        <div class="slider-row">
-          <label>Blur</label>
-          <input type="range" id="blur-slider" min="0" max="20" value="0">
-          <span class="label" id="blur-label">0px</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- ========== GOALS PAGE ========== -->
-    <div class="page" id="goals-page">
-      <div class="page-title">Study Goals</div>
-
-      <div class="card">
-        <div class="goal-header" id="goal-display">Set your goal below ↓</div>
-
-        <div class="row spaced">
-          <div class="label">Today's progress</div>
-          <div class="label" id="goal-progress-label">0 / 0 min</div>
-        </div>
-        <div class="progress-bar-wrap">
-          <div class="progress-bar-fill" id="goal-progress-bar" style="width:0%"></div>
-        </div>
-
-        <div class="row" style="margin-top:8px;gap:12px;">
-          <div class="streak-badge" id="streak-badge">🔥 0 day streak</div>
+        <div class="setup-nav">
+          <button class="btn btn-secondary" id="btn-s5-back">← Back</button>
+          <button class="btn btn-primary" id="btn-s5-next">Next →</button>
         </div>
       </div>
 
-      <div class="card">
-        <div class="label-strong" style="margin-bottom:16px;">📝 Set Goals</div>
-        <div class="settings-field" style="margin-bottom:12px;">
-          <label>Session goal label</label>
-          <input type="text" class="input-text" id="goal-label" placeholder="e.g. Chapter 3 – Organic Chemistry" maxlength="80">
+      <!-- ── STEP 6: Done! ── -->
+      <div class="setup-step" id="step-6">
+        <span class="setup-icon">🚀</span>
+        <div class="setup-title">You're all set!</div>
+        <div class="setup-subtitle">
+          Here's a summary of your preferences. You can change any of these later from within the app.
         </div>
-        <div class="settings-field" style="margin-bottom:16px;">
-          <label>Daily target (minutes)</label>
-          <input type="number" class="input-text" id="daily-target" placeholder="e.g. 240" min="1" max="1440">
-        </div>
-        <button class="btn btn-primary btn-sm" id="btn-save-goals">💾 Save Goals</button>
-      </div>
-    </div>
 
-    <!-- ========== ANALYTICS PAGE ========== -->
-    <div class="page" id="analytics-page">
-      <div class="page-title">Study Analytics</div>
+        <div id="setup-summary" class="setup-summary"></div>
 
-      <div class="stats-grid" id="stats-grid">
-        <div class="stat-card">
-          <div class="stat-value" id="stat-today">0m</div>
-          <div class="stat-label">Today</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="stat-week">0m</div>
-          <div class="stat-label">This Week</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="stat-total">0m</div>
-          <div class="stat-label">All Time</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="stat-sessions">0</div>
-          <div class="stat-label">Sessions</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="stat-avg">0m</div>
-          <div class="stat-label">Avg Session</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="stat-streak">0</div>
-          <div class="stat-label">Longest Streak</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="stat-distractions">0</div>
-          <div class="stat-label">Distractions</div>
+        <div class="setup-nav" style="flex-direction:column;gap:8px;">
+          <button class="btn btn-primary" id="btn-s6-finish" style="justify-content:center;width:100%;font-size:16px;">
+            Start Studying 🚀
+          </button>
+          <button class="btn btn-secondary" id="btn-s6-back" style="justify-content:center;">← Back</button>
         </div>
       </div>
 
-      <div class="card">
-        <div class="label-strong" style="margin-bottom:12px;">📅 Daily Study Time (last 30 days)</div>
-        <div class="bar-chart" id="bar-chart"></div>
-      </div>
-
-      <div class="card">
-        <div class="label-strong" style="margin-bottom:12px;">📋 Session Log</div>
-        <div class="table-wrap">
-          <table class="log-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Duration</th>
-                <th>Goal Label</th>
-                <th>Distractions</th>
-              </tr>
-            </thead>
-            <tbody id="log-body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="row" style="gap:10px;margin-top:8px;">
-        <button class="btn btn-secondary btn-sm" id="btn-export">📥 Export JSON</button>
-        <button class="btn btn-danger btn-sm" id="btn-clear-data">🗑 Clear All Data</button>
-      </div>
-    </div>
-
-  </div><!-- /main -->
-</div><!-- /app -->
-
-<script>
-/* ============================================================
-   CONSTANTS & STATE
-   ============================================================ */
-const NS = 'studyapp_';
-const key = k => NS + k;
-
-// Timer state
-const T = {
-  mode: 'focus',        // focus | short | long
-  state: 'idle',        // idle | running | paused | break | completed
-  secondsLeft: 0,
-  totalSeconds: 0,
-  intervalId: null,
-  sessionCount: 0,      // completed focus sessions this cycle
-  autoAdvance: true,
-  soundEnabled: true,
-  settings: { focus: 25, short: 5, long: 15, sessionsBeforeLong: 4 },
-  currentGoalLabel: '',
-  sessionStartTime: null,
-  motionPauseCount: 0
-};
-
-// Webcam state
-const W = {
-  stream: null,
-  enabled: false,
-  previewVisible: true,
-  sensitivity: 30,
-  gracePeriod: 3,
-  motionState: 'focused', // focused | motion | paused
-  prevImageData: null,
-  graceTimer: null,
-  checkInterval: null,
-  pausedByMotion: false
-};
-
-// Music state
-const M = {
-  files: [],
-  currentIndex: 0,
-  shuffle: false,
-  loop: false,
-  playing: false
-};
-
-// Analytics store
-const DB = {
-  sessions: [],      // { date, duration, goalLabel, distractions, ts }
-  dailyMap: {}       // { 'YYYY-MM-DD': minutes }
-};
-
-/* ============================================================
-   STORAGE HELPERS
-   ============================================================ */
-function lsGet(k, def = null) {
-  try { const v = localStorage.getItem(key(k)); return v !== null ? JSON.parse(v) : def; } catch { return def; }
-}
-function lsSet(k, v) {
-  try { localStorage.setItem(key(k), JSON.stringify(v)); } catch(e) { showToast('Unable to save data — storage may be full or restricted', 'warn'); }
-}
-
-/* ============================================================
-   LOAD PERSISTED DATA
-   ============================================================ */
-function loadData() {
-  const s = lsGet('settings');
-  if (s) Object.assign(T.settings, s);
-  T.autoAdvance = lsGet('autoAdvance', true);
-  T.soundEnabled = lsGet('soundEnabled', true);
-  T.currentGoalLabel = lsGet('goalLabel', '');
-
-  const sessions = lsGet('sessions', []);
-  DB.sessions = sessions;
-  rebuildDailyMap();
-
-  // Theme
-  if (lsGet('theme') === 'light') document.documentElement.classList.add('light');
-
-  // Wallpaper
-  const wp = lsGet('wallpaper', 'deep-ocean');
-  applyWallpaper(wp);
-
-  const customBg = lsGet('customBg', null);
-  if (customBg) applyCustomBg(customBg);
-
-  const blurVal = lsGet('blur', 0);
-  document.getElementById('blur-slider').value = blurVal;
-  document.getElementById('blur-label').textContent = blurVal + 'px';
-  applyBlur(blurVal);
-
-  // Populate settings fields
-  document.getElementById('set-focus').value = T.settings.focus;
-  document.getElementById('set-short').value = T.settings.short;
-  document.getElementById('set-long').value = T.settings.long;
-  document.getElementById('set-sessions').value = T.settings.sessionsBeforeLong;
-  document.getElementById('toggle-autoadvance').checked = T.autoAdvance;
-  document.getElementById('toggle-sound').checked = T.soundEnabled;
-
-  // Goal
-  const gt = lsGet('dailyTarget', 0);
-  const gl = lsGet('goalLabel', '');
-  if (gt) document.getElementById('daily-target').value = gt;
-  if (gl) document.getElementById('goal-label').value = gl;
-}
-
-function rebuildDailyMap() {
-  DB.dailyMap = {};
-  for (const s of DB.sessions) {
-    const d = s.date || todayStr();
-    DB.dailyMap[d] = (DB.dailyMap[d] || 0) + (s.duration || 0);
-  }
-}
-
-function todayStr() {
-  return new Date().toISOString().slice(0, 10);
-}
-
-/* ============================================================
-   TIMER
-   ============================================================ */
-const CIRCUMFERENCE = 2 * Math.PI * 120; // SVG ring radius=120 → 753.98px
-
-// Motion detection constants
-const PIXEL_DIFF_THRESHOLD = 30;      // per-channel sum that counts as a changed pixel
-const MOTION_MAX_THRESHOLD  = 15;     // % of pixels changed at lowest sensitivity
-const MOTION_THRESHOLD_RANGE = 13;    // range shrinks threshold toward 2% at max sensitivity
-
-// Background image size limit (bytes)
-const MAX_BG_IMAGE_SIZE = 2 * 1024 * 1024; // 2 MB
-
-// Chime note frequencies (C5 E5 G5 C6)
-const CHIME_NOTES = [523.25, 659.25, 783.99, 1046.5];
-
-function initTimer() {
-  setTimerMode(T.mode);
-}
-
-function setTimerMode(mode) {
-  if (T.state === 'running') return;
-  T.mode = mode;
-  const mins = mode === 'focus' ? T.settings.focus : mode === 'short' ? T.settings.short : T.settings.long;
-  T.secondsLeft = mins * 60;
-  T.totalSeconds = mins * 60;
-  T.state = 'idle';
-  renderTimer();
-  updateTabHighlight();
-}
-
-function updateTabHighlight() {
-  document.querySelectorAll('.timer-tab').forEach(b => {
-    b.classList.toggle('active', b.dataset.mode === T.mode);
-  });
-  const ring = document.getElementById('ring-progress');
-  ring.className = 'ring-progress' + (T.mode !== 'focus' ? ' break' : '');
-}
-
-function renderTimer() {
-  const mm = String(Math.floor(T.secondsLeft / 60)).padStart(2, '0');
-  const ss = String(T.secondsLeft % 60).padStart(2, '0');
-  document.getElementById('ring-time').textContent = mm + ':' + ss;
-
-  const pct = T.totalSeconds > 0 ? T.secondsLeft / T.totalSeconds : 1;
-  const offset = CIRCUMFERENCE * (1 - pct);
-  const ring = document.getElementById('ring-progress');
-  ring.style.strokeDashoffset = offset;
-
-  // State text
-  const stateMap = { idle: 'Idle', running: T.mode === 'focus' ? 'Focusing' : 'Break', paused: 'Paused', completed: 'Done!' };
-  document.getElementById('ring-state').textContent = stateMap[T.state] || T.state;
-
-  // Goal label
-  document.getElementById('ring-session-label').textContent = T.currentGoalLabel;
-
-  // Paused ring color
-  if (T.state === 'paused') ring.classList.add('paused'); else ring.classList.remove('paused');
-
-  // Buttons
-  const btn = document.getElementById('btn-start');
-  if (T.state === 'running') {
-    btn.textContent = '⏸ Pause';
-    btn.className = 'btn btn-secondary';
-  } else if (T.state === 'paused') {
-    btn.textContent = '▶ Resume';
-    btn.className = 'btn btn-primary';
-  } else {
-    btn.textContent = '▶ Start';
-    btn.className = 'btn btn-primary';
-  }
-
-  // Session dots
-  const dots = document.querySelectorAll('.session-dot');
-  const total = T.settings.sessionsBeforeLong;
-  dots.forEach((d, i) => {
-    d.style.display = i < total ? 'block' : 'none';
-    d.classList.toggle('done', i < T.sessionCount);
-  });
-}
-
-function startTimer() {
-  if (T.state === 'idle' || T.state === 'completed') {
-    T.sessionStartTime = Date.now();
-    T.motionPauseCount = 0;
-  }
-  T.state = 'running';
-  clearInterval(T.intervalId);
-  T.intervalId = setInterval(tickTimer, 1000);
-  renderTimer();
-}
-
-function pauseTimer() {
-  T.state = 'paused';
-  clearInterval(T.intervalId);
-  renderTimer();
-}
-
-function resetTimer() {
-  clearInterval(T.intervalId);
-  T.state = 'idle';
-  T.sessionStartTime = null;
-  setTimerMode(T.mode);
-}
-
-function tickTimer() {
-  if (T.state !== 'running') return;
-  T.secondsLeft--;
-  if (T.secondsLeft <= 0) {
-    T.secondsLeft = 0;
-    renderTimer();
-    sessionComplete();
-  } else {
-    renderTimer();
-  }
-}
-
-function sessionComplete() {
-  clearInterval(T.intervalId);
-  T.state = 'completed';
-  renderTimer();
-
-  if (T.soundEnabled) playChime();
-
-  if (T.mode === 'focus') {
-    // Log session
-    const elapsed = T.sessionStartTime ? Date.now() - T.sessionStartTime : T.settings.focus * 60000;
-    const duration = Math.round(elapsed / 60000);
-    logSession(duration);
-
-    T.sessionCount++;
-    if (T.sessionCount >= T.settings.sessionsBeforeLong) T.sessionCount = 0;
-    renderTimer();
-    updateGoalProgress();
-  }
-
-  if (T.autoAdvance) {
-    const nextMode = T.mode === 'focus'
-      ? (T.sessionCount % T.settings.sessionsBeforeLong === 0 ? 'long' : 'short')
-      : 'focus';
-
-    showConfirm(
-      T.mode === 'focus' ? '✅ Focus session complete! Start break?' : '☕ Break over! Start focus session?',
-      () => { setTimerMode(nextMode); startTimer(); },
-      () => { setTimerMode(nextMode); }
-    );
-  } else {
-    const nextMode = T.mode === 'focus'
-      ? (T.sessionCount % T.settings.sessionsBeforeLong === 0 ? 'long' : 'short')
-      : 'focus';
-    setTimerMode(nextMode);
-  }
-}
-
-function logSession(duration) {
-  const entry = {
-    date: todayStr(),
-    duration: Math.max(1, duration),
-    goalLabel: T.currentGoalLabel,
-    distractions: T.motionPauseCount,
-    ts: Date.now()
-  };
-  DB.sessions.push(entry);
-  DB.dailyMap[entry.date] = (DB.dailyMap[entry.date] || 0) + entry.duration;
-  lsSet('sessions', DB.sessions);
-  updateAnalytics();
-}
-
-/* ============================================================
-   SOUND — Web Audio API
-   ============================================================ */
-let audioCtx = null;
-
-function getAudioCtx() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  return audioCtx;
-}
-
-function playChime() {
-  try {
-    const ctx = getAudioCtx();
-    if (ctx.state === 'suspended') ctx.resume();
-
-    const notes = CHIME_NOTES;
-    notes.forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      const t = ctx.currentTime + i * 0.25;
-      gain.gain.setValueAtTime(0, t);
-      gain.gain.linearRampToValueAtTime(0.3, t + 0.05);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
-      osc.start(t);
-      osc.stop(t + 0.85);
-    });
-  } catch(e) {}
-}
-
-/* ============================================================
-   WEBCAM MOTION DETECTION
-   ============================================================ */
-async function startWebcam() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    showDenied(); return;
-  }
-  try {
-    W.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 320, height: 240 }, audio: false });
-    const video = document.getElementById('webcam-preview');
-    video.srcObject = W.stream;
-    W.enabled = true;
-    document.getElementById('webcam-denied').style.display = 'none';
-    if (W.previewVisible) document.getElementById('webcam-overlay').classList.add('visible');
-    startMotionDetection();
-    showToast('📷 Webcam active — processing locally', 'info');
-  } catch(e) {
-    showDenied();
-    document.getElementById('toggle-webcam').checked = false;
-  }
-}
-
-function stopWebcam() {
-  if (W.stream) {
-    W.stream.getTracks().forEach(t => t.stop());
-    W.stream = null;
-  }
-  W.enabled = false;
-  clearInterval(W.checkInterval);
-  clearTimeout(W.graceTimer);
-  document.getElementById('webcam-overlay').classList.remove('visible');
-  if (W.pausedByMotion) {
-    W.pausedByMotion = false;
-    if (T.state === 'paused') startTimer();
-  }
-}
-
-function showDenied() {
-  document.getElementById('webcam-denied').style.display = 'flex';
-  showToast('Camera permission denied — grant access in browser settings', 'warn');
-}
-
-function startMotionDetection() {
-  clearInterval(W.checkInterval);
-  W.checkInterval = setInterval(detectMotion, 500);
-}
-
-function detectMotion() {
-  if (!W.enabled || !W.stream) return;
-  const video = document.getElementById('webcam-preview');
-  const canvas = document.getElementById('webcam-canvas');
-  if (video.readyState < 2) return;
-
-  const w = 160, h = 120;
-  canvas.width = w; canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(video, 0, 0, w, h);
-  const curr = ctx.getImageData(0, 0, w, h);
-
-  if (!W.prevImageData) {
-    W.prevImageData = curr;
-    return;
-  }
-
-  // Pixel diff
-  const threshold = mapSensitivity(W.sensitivity);
-  let diffCount = 0;
-  for (let i = 0; i < curr.data.length; i += 4) {
-    const dr = Math.abs(curr.data[i]   - W.prevImageData.data[i]);
-    const dg = Math.abs(curr.data[i+1] - W.prevImageData.data[i+1]);
-    const db = Math.abs(curr.data[i+2] - W.prevImageData.data[i+2]);
-    if (dr + dg + db > PIXEL_DIFF_THRESHOLD) diffCount++;
-  }
-  W.prevImageData = curr;
-
-  const motionPct = diffCount / (w * h) * 100;
-  const motionDetected = motionPct > threshold;
-
-  updateMotionStatus(motionDetected);
-}
-
-function mapSensitivity(s) {
-  // s: 1-100; returns threshold % of pixels that must change
-  // high sensitivity = lower threshold (easier to trigger)
-  return MOTION_MAX_THRESHOLD - (s / 100) * MOTION_THRESHOLD_RANGE; // range ~2% to ~15%
-}
-
-function updateMotionStatus(motionDetected) {
-  const statusEl = document.getElementById('motion-status');
-
-  if (motionDetected) {
-    W.motionState = 'motion';
-    statusEl.textContent = '🟡 Motion Detected';
-
-    // Pause timer if running
-    if (T.state === 'running' && !W.pausedByMotion) {
-      T.motionPauseCount++;
-      pauseTimer();
-      W.pausedByMotion = true;
-    }
-
-    // Reset grace timer
-    clearTimeout(W.graceTimer);
-    W.graceTimer = setTimeout(() => {
-      if (W.motionState === 'motion') {
-        W.motionState = 'paused';
-        statusEl.textContent = '⏸ Paused';
-      }
-    }, W.gracePeriod * 1000);
-
-  } else {
-    // Scene is still
-    if (W.motionState !== 'focused') {
-      W.motionState = 'focused';
-      statusEl.textContent = '🟢 Focused';
-      clearTimeout(W.graceTimer);
-
-      // Resume timer if paused by motion
-      if (W.pausedByMotion && T.state === 'paused') {
-        W.pausedByMotion = false;
-        startTimer();
-      }
-    }
-  }
-}
-
-/* ============================================================
-   MUSIC — YOUTUBE
-   ============================================================ */
-function loadYouTube() {
-  let url = document.getElementById('yt-url').value.trim();
-  if (!url) return;
-
-  let videoId = extractYtId(url);
-  let listId = extractYtPlaylist(url);
-
-  let embedUrl = 'https://www.youtube.com/embed/';
-  if (videoId) {
-    embedUrl += videoId + '?autoplay=1&loop=1&playlist=' + videoId;
-  } else if (listId) {
-    embedUrl += '?listType=playlist&list=' + listId + '&autoplay=1&loop=1';
-  } else {
-    showToast('Invalid YouTube URL', 'warn');
-    return;
-  }
-
-  document.getElementById('yt-frame-container').style.display = 'block';
-  document.getElementById('yt-frame').src = embedUrl;
-
-  // Fetch title via oEmbed
-  if (videoId) {
-    fetch('https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=' + videoId + '&format=json')
-      .then(r => r.json())
-      .then(d => { document.getElementById('yt-title').textContent = d.title || ''; })
-      .catch(() => { document.getElementById('yt-title').textContent = ''; });
-  } else {
-    document.getElementById('yt-title').textContent = 'Playlist loaded';
-  }
-}
-
-function extractYtId(url) {
-  const m = url.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
-  return m ? m[1] : null;
-}
-
-function extractYtPlaylist(url) {
-  const m = url.match(/[?&]list=([A-Za-z0-9_-]+)/);
-  return m ? m[1] : null;
-}
-
-/* ============================================================
-   MUSIC — LOCAL FILES
-   ============================================================ */
-const audioEl = document.getElementById('audio-player');
-
-function addFiles(files) {
-  Array.from(files).forEach(f => {
-    if (!f.type.startsWith('audio/')) return;
-    M.files.push({ name: f.name, url: URL.createObjectURL(f) });
-  });
-  renderPlaylist();
-  if (M.files.length === 1) playTrack(0);
-}
-
-function renderPlaylist() {
-  const pl = document.getElementById('playlist');
-  pl.innerHTML = '';
-  M.files.forEach((f, i) => {
-    const el = document.createElement('div');
-    el.className = 'playlist-item' + (i === M.currentIndex && M.playing ? ' playing' : '');
-    el.innerHTML = `<span class="track-name">${escHtml(f.name)}</span><span class="track-remove" data-i="${i}">✕</span>`;
-    el.addEventListener('click', ev => {
-      if (ev.target.dataset.i !== undefined) { removeTrack(parseInt(ev.target.dataset.i)); return; }
-      playTrack(i);
-    });
-    pl.appendChild(el);
-  });
-}
-
-function playTrack(i) {
-  if (i < 0 || i >= M.files.length) return;
-  M.currentIndex = i;
-  audioEl.src = M.files[i].url;
-  audioEl.volume = parseFloat(document.getElementById('local-volume').value);
-  audioEl.play().catch(() => {});
-  M.playing = true;
-  document.getElementById('btn-play-local').textContent = '⏸️';
-  document.getElementById('now-playing').textContent = '▶ ' + M.files[i].name;
-  renderPlaylist();
-}
-
-function removeTrack(i) {
-  const isCurrentlyPlaying = (i === M.currentIndex) && !audioEl.paused;
-  if (isCurrentlyPlaying) {
-    audioEl.pause();
-    audioEl.src = '';
-    M.playing = false;
-    document.getElementById('btn-play-local').textContent = '▶️';
-    document.getElementById('now-playing').textContent = '';
-  }
-  const url = M.files[i].url;
-  M.files.splice(i, 1);
-  // Adjust current index after removal
-  if (i < M.currentIndex) M.currentIndex--;
-  else if (M.currentIndex >= M.files.length) M.currentIndex = Math.max(0, M.files.length - 1);
-  // Safe to revoke now that audioEl no longer references this URL
-  URL.revokeObjectURL(url);
-  if (isCurrentlyPlaying && M.files.length > 0) playTrack(M.currentIndex);
-  renderPlaylist();
-}
-
-function togglePlayPause() {
-  if (!M.files.length) return;
-  if (audioEl.paused) {
-    if (!audioEl.src) playTrack(M.currentIndex);
-    else audioEl.play().catch(() => {});
-    M.playing = true;
-    document.getElementById('btn-play-local').textContent = '⏸️';
-  } else {
-    audioEl.pause();
-    M.playing = false;
-    document.getElementById('btn-play-local').textContent = '▶️';
-  }
-}
-
-function nextTrack() {
-  if (!M.files.length) return;
-  let i;
-  if (M.shuffle) {
-    i = Math.floor(Math.random() * M.files.length);
-  } else {
-    i = (M.currentIndex + 1) % M.files.length;
-  }
-  playTrack(i);
-}
-
-function prevTrack() {
-  if (!M.files.length) return;
-  let i = (M.currentIndex - 1 + M.files.length) % M.files.length;
-  playTrack(i);
-}
-
-audioEl.addEventListener('ended', () => {
-  if (M.loop) { audioEl.play().catch(() => {}); }
-  else nextTrack();
-});
-
-/* ============================================================
-   WALLPAPER
-   ============================================================ */
-const WP_CLASSES = {
-  'deep-ocean':    'wp-deep-ocean',
-  'forest-night':  'wp-forest-night',
-  'lofi-purple':   'wp-lofi-purple',
-  'minimal-white': 'wp-minimal-white',
-  'sunset-warm':   'wp-sunset-warm',
-  'space-dark':    'wp-space-dark',
-  'aurora':        'wp-aurora',
-  'midnight':      'wp-midnight'
-};
-
-const WP_ACCENTS = {
-  'deep-ocean':    '#3b82f6',
-  'forest-night':  '#22c55e',
-  'lofi-purple':   '#a78bfa',
-  'minimal-white': '#6366f1',
-  'sunset-warm':   '#f97316',
-  'space-dark':    '#818cf8',
-  'aurora':        '#34d399',
-  'midnight':      '#a5b4fc'
-};
-
-function applyWallpaper(wp) {
-  const bg = document.getElementById('bg-layer');
-  // Remove all wp classes
-  Object.values(WP_CLASSES).forEach(c => bg.classList.remove(c));
-  bg.classList.remove('has-image');
-
-  if (WP_CLASSES[wp]) {
-    bg.classList.add(WP_CLASSES[wp]);
-    // Update accent
-    if (WP_ACCENTS[wp]) {
-      document.documentElement.style.setProperty('--accent', WP_ACCENTS[wp]);
-    }
-  }
-
-  // Highlight swatch
-  document.querySelectorAll('.wp-swatch').forEach(s => s.classList.toggle('active', s.dataset.wp === wp));
-  lsSet('wallpaper', wp);
-}
-
-function applyCustomBg(dataUrl) {
-  const bg = document.getElementById('bg-layer');
-  Object.values(WP_CLASSES).forEach(c => bg.classList.remove(c));
-  bg.classList.add('has-image');
-  bg.style.backgroundImage = 'url(' + dataUrl + ')';
-  document.querySelectorAll('.wp-swatch').forEach(s => s.classList.remove('active'));
-}
-
-function clearCustomBg() {
-  lsSet('customBg', null);
-  document.getElementById('bg-file-name').textContent = 'No image uploaded';
-  const bg = document.getElementById('bg-layer');
-  bg.style.backgroundImage = '';
-  bg.classList.remove('has-image');
-  const wp = lsGet('wallpaper', 'deep-ocean');
-  applyWallpaper(wp);
-}
-
-function applyBlur(px) {
-  document.getElementById('bg-layer').style.filter = px > 0 ? 'blur(' + px + 'px)' : '';
-}
-
-/* ============================================================
-   GOALS
-   ============================================================ */
-function saveGoals() {
-  const label = document.getElementById('goal-label').value.trim();
-  const target = parseInt(document.getElementById('daily-target').value) || 0;
-  T.currentGoalLabel = label;
-  lsSet('goalLabel', label);
-  lsSet('dailyTarget', target);
-  updateGoalProgress();
-  showToast('✅ Goals saved!');
-}
-
-function updateGoalProgress() {
-  const label = lsGet('goalLabel', '');
-  const target = lsGet('dailyTarget', 0);
-  const todayMins = DB.dailyMap[todayStr()] || 0;
-
-  document.getElementById('goal-display').textContent = label || 'Set your goal below ↓';
-  document.getElementById('goal-progress-label').textContent = `${todayMins} / ${target} min`;
-
-  const pct = target > 0 ? Math.min(100, (todayMins / target) * 100) : 0;
-  document.getElementById('goal-progress-bar').style.width = pct + '%';
-
-  // Streak
-  const streak = calcStreak();
-  document.getElementById('streak-badge').textContent = '🔥 ' + streak + ' day streak';
-}
-
-function calcStreak() {
-  let streak = 0;
-  const target = lsGet('dailyTarget', 0);
-  if (!target) return 0;
-
-  const today = new Date();
-  for (let i = 0; i < 365; i++) {
-    const d = new Date(today);
-    d.setDate(d.getDate() - i);
-    const ds = d.toISOString().slice(0, 10);
-    if ((DB.dailyMap[ds] || 0) >= target) streak++;
-    else break;
-  }
-  return streak;
-}
-
-/* ============================================================
-   ANALYTICS
-   ============================================================ */
-function updateAnalytics() {
-  const sessions = DB.sessions;
-  const todayMins = DB.dailyMap[todayStr()] || 0;
-
-  // Week
-  let weekMins = 0;
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    weekMins += DB.dailyMap[d.toISOString().slice(0,10)] || 0;
-  }
-
-  const totalMins = sessions.reduce((a, s) => a + s.duration, 0);
-  const avgMins = sessions.length ? Math.round(totalMins / sessions.length) : 0;
-  const totalDistractions = sessions.reduce((a, s) => a + (s.distractions || 0), 0);
-  const longestStreak = calcLongestStreak();
-
-  document.getElementById('stat-today').textContent = fmtMin(todayMins);
-  document.getElementById('stat-week').textContent = fmtMin(weekMins);
-  document.getElementById('stat-total').textContent = fmtMin(totalMins);
-  document.getElementById('stat-sessions').textContent = sessions.length;
-  document.getElementById('stat-avg').textContent = fmtMin(avgMins);
-  document.getElementById('stat-streak').textContent = longestStreak;
-  document.getElementById('stat-distractions').textContent = totalDistractions;
-
-  renderBarChart();
-  renderSessionLog();
-}
-
-function fmtMin(m) {
-  if (m >= 60) return Math.round(m/60*10)/10 + 'h';
-  return m + 'm';
-}
-
-function calcLongestStreak() {
-  const target = lsGet('dailyTarget', 0);
-  if (!target) return 0;
-  let max = 0, cur = 0;
-  const days = Object.keys(DB.dailyMap).sort();
-  for (const d of days) {
-    if (DB.dailyMap[d] >= target) { cur++; max = Math.max(max, cur); }
-    else cur = 0;
-  }
-  return max;
-}
-
-function renderBarChart() {
-  const chart = document.getElementById('bar-chart');
-  chart.innerHTML = '';
-  const days = [];
-  for (let i = 29; i >= 0; i--) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    days.push(d.toISOString().slice(0,10));
-  }
-  const maxMins = Math.max(1, ...days.map(d => DB.dailyMap[d] || 0));
-  days.forEach(d => {
-    const mins = DB.dailyMap[d] || 0;
-    const heightPct = (mins / maxMins) * 100;
-    const shortDate = d.slice(5); // MM-DD
-    const col = document.createElement('div');
-    col.className = 'bar-col';
-    col.innerHTML = `<div class="bar-fill" style="height:${heightPct}px;" data-tip="${shortDate}: ${mins}min"></div>
-                     <div class="bar-label">${shortDate}</div>`;
-    chart.appendChild(col);
-  });
-}
-
-function renderSessionLog() {
-  const tbody = document.getElementById('log-body');
-  const sorted = [...DB.sessions].sort((a,b) => (b.ts||0)-(a.ts||0)).slice(0,50);
-  tbody.innerHTML = sorted.map(s =>
-    `<tr><td>${s.date}</td><td>${s.duration}m</td><td>${escHtml(s.goalLabel||'—')}</td><td>${s.distractions||0}</td></tr>`
-  ).join('');
-}
-
-/* ============================================================
-   CONFIRM DIALOG
-   ============================================================ */
-let confirmResolve = null;
-
-function showConfirm(msg, onYes, onNo) {
-  document.getElementById('confirm-msg').textContent = msg;
-  document.getElementById('confirm-overlay').classList.add('show');
-  document.getElementById('confirm-yes').onclick = () => {
-    document.getElementById('confirm-overlay').classList.remove('show');
-    if (onYes) onYes();
-  };
-  document.getElementById('confirm-no').onclick = () => {
-    document.getElementById('confirm-overlay').classList.remove('show');
-    if (onNo) onNo();
-  };
-}
-
-/* ============================================================
-   TOAST
-   ============================================================ */
-let toastTimer = null;
-function showToast(msg, type = 'info') {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
-}
-
-/* ============================================================
-   UTILITY
-   ============================================================ */
-function escHtml(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-/* ============================================================
-   EVENT WIRING
-   ============================================================ */
-function wireEvents() {
-  // Sidebar navigation
-  document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const pageId = btn.dataset.page;
-      document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === pageId));
-      if (pageId === 'analytics-page') updateAnalytics();
-      if (pageId === 'goals-page') updateGoalProgress();
-    });
-  });
-
-  // Sidebar toggle
-  document.getElementById('sidebar-toggle').addEventListener('click', () => {
-    document.getElementById('sidebar').classList.toggle('expanded');
-  });
-
-  // Theme toggle
-  document.getElementById('theme-toggle').addEventListener('click', () => {
-    const isLight = document.documentElement.classList.toggle('light');
-    document.getElementById('theme-toggle').textContent = isLight ? '☀️' : '🌙';
-    lsSet('theme', isLight ? 'light' : 'dark');
-  });
-  if (lsGet('theme') === 'light') document.getElementById('theme-toggle').textContent = '☀️';
-
-  // Timer tabs
-  document.querySelectorAll('.timer-tab').forEach(btn => {
-    btn.addEventListener('click', () => setTimerMode(btn.dataset.mode));
-  });
-
-  // Timer buttons
-  document.getElementById('btn-start').addEventListener('click', () => {
-    if (T.state === 'running') pauseTimer();
-    else startTimer();
-  });
-  document.getElementById('btn-reset').addEventListener('click', resetTimer);
-  document.getElementById('btn-skip').addEventListener('click', () => {
-    clearInterval(T.intervalId);
-    sessionComplete();
-  });
-
-  // Timer settings
-  document.getElementById('btn-save-settings').addEventListener('click', () => {
-    T.settings.focus = parseInt(document.getElementById('set-focus').value) || 25;
-    T.settings.short = parseInt(document.getElementById('set-short').value) || 5;
-    T.settings.long = parseInt(document.getElementById('set-long').value) || 15;
-    T.settings.sessionsBeforeLong = parseInt(document.getElementById('set-sessions').value) || 4;
-    lsSet('settings', T.settings);
-    setTimerMode(T.mode);
-    showToast('⚙️ Settings saved!');
-  });
-
-  document.getElementById('toggle-autoadvance').addEventListener('change', e => {
-    T.autoAdvance = e.target.checked;
-    lsSet('autoAdvance', T.autoAdvance);
-  });
-  document.getElementById('toggle-sound').addEventListener('change', e => {
-    T.soundEnabled = e.target.checked;
-    lsSet('soundEnabled', T.soundEnabled);
-  });
-
-  // Webcam
-  document.getElementById('toggle-webcam').addEventListener('change', async e => {
-    if (e.target.checked) await startWebcam();
-    else stopWebcam();
-  });
-  document.getElementById('toggle-preview').addEventListener('change', e => {
-    W.previewVisible = e.target.checked;
-    const overlay = document.getElementById('webcam-overlay');
-    if (W.enabled) overlay.classList.toggle('visible', W.previewVisible);
-  });
-  document.getElementById('motion-sensitivity').addEventListener('input', e => {
-    W.sensitivity = parseInt(e.target.value);
-    const labels = ['Very Low', 'Low', 'Medium', 'High', 'Very High'];
-    const idx = Math.floor((W.sensitivity - 1) / 25);
-    document.getElementById('sensitivity-label').textContent = labels[Math.min(4,idx)];
-  });
-  document.getElementById('grace-period').addEventListener('input', e => {
-    W.gracePeriod = parseInt(e.target.value);
-    document.getElementById('grace-label').textContent = W.gracePeriod + 's';
-  });
-
-  // Music tabs
-  document.querySelectorAll('.tab-item').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const bar = btn.closest('.tab-bar');
-      bar.querySelectorAll('.tab-item').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const card = btn.closest('.card');
-      card.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-      const target = card.querySelector('#' + btn.dataset.tab);
-      if (target) target.classList.add('active');
-    });
-  });
-
-  // YouTube
-  document.getElementById('btn-yt-load').addEventListener('click', loadYouTube);
-  document.getElementById('yt-url').addEventListener('keydown', e => { if (e.key === 'Enter') loadYouTube(); });
-  document.getElementById('yt-volume').addEventListener('input', e => {
-    const v = e.target.value;
-    document.getElementById('yt-vol-label').textContent = v + '%';
-    // YouTube iframe volume cannot be controlled via URL params; the slider sets
-    // the preferred volume so it will be applied when/if the video is reloaded.
-    // Store preference for use when loading a new video.
-    sessionStorage.setItem('ytVolume', v);
-  });
-
-  // Local music
-  const dropZone = document.getElementById('drop-zone');
-  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
-  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-  dropZone.addEventListener('drop', e => {
-    e.preventDefault();
-    dropZone.classList.remove('dragover');
-    addFiles(e.dataTransfer.files);
-  });
-  dropZone.addEventListener('click', () => document.getElementById('file-picker').click());
-  document.getElementById('file-picker').addEventListener('change', e => addFiles(e.target.files));
-
-  document.getElementById('btn-play-local').addEventListener('click', togglePlayPause);
-  document.getElementById('btn-next').addEventListener('click', nextTrack);
-  document.getElementById('btn-prev').addEventListener('click', prevTrack);
-  document.getElementById('btn-shuffle').addEventListener('click', () => {
-    M.shuffle = !M.shuffle;
-    document.getElementById('btn-shuffle').classList.toggle('active', M.shuffle);
-  });
-  document.getElementById('btn-loop').addEventListener('click', () => {
-    M.loop = !M.loop;
-    audioEl.loop = M.loop;
-    document.getElementById('btn-loop').classList.toggle('active', M.loop);
-  });
-  document.getElementById('local-volume').addEventListener('input', e => {
-    audioEl.volume = parseFloat(e.target.value);
-  });
-
-  // Wallpaper
-  document.querySelectorAll('.wp-swatch').forEach(s => {
-    s.addEventListener('click', () => {
-      clearCustomBg();
-      applyWallpaper(s.dataset.wp);
-    });
-  });
-  document.getElementById('btn-upload-bg').addEventListener('click', () => {
-    document.getElementById('bg-image-picker').click();
-  });
-  document.getElementById('bg-image-picker').addEventListener('change', e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    document.getElementById('bg-file-name').textContent = file.name;
-    if (file.size > MAX_BG_IMAGE_SIZE) {
-      document.getElementById('bg-size-warn').style.display = 'block';
-    } else {
-      document.getElementById('bg-size-warn').style.display = 'none';
-    }
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const data = ev.target.result;
-      lsSet('customBg', data);
-      applyCustomBg(data);
-      // Clear preset selection
-      document.querySelectorAll('.wp-swatch').forEach(s => s.classList.remove('active'));
-    };
-    reader.readAsDataURL(file);
-  });
-  document.getElementById('btn-clear-bg').addEventListener('click', clearCustomBg);
-  document.getElementById('blur-slider').addEventListener('input', e => {
-    const v = parseInt(e.target.value);
-    document.getElementById('blur-label').textContent = v + 'px';
-    applyBlur(v);
-    lsSet('blur', v);
-  });
-
-  // Goals
-  document.getElementById('btn-save-goals').addEventListener('click', saveGoals);
-
-  // Analytics
-  document.getElementById('btn-export').addEventListener('click', exportData);
-  document.getElementById('btn-clear-data').addEventListener('click', () => {
-    showConfirm('Clear ALL study data? This cannot be undone.', () => {
-      DB.sessions = [];
-      DB.dailyMap = {};
-      lsSet('sessions', []);
-      updateAnalytics();
-      updateGoalProgress();
-      showToast('🗑 Data cleared');
-    });
-  });
-}
-
-function exportData() {
-  const data = {
-    sessions: DB.sessions,
-    dailyMap: DB.dailyMap,
-    settings: T.settings,
-    exportedAt: new Date().toISOString()
-  };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'studyfocus-data-' + todayStr() + '.json';
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-/* ============================================================
-   BOOT
-   ============================================================ */
-document.addEventListener('DOMContentLoaded', () => {
-  loadData();
-  initTimer();
-  wireEvents();
-  updateGoalProgress();
-
-  // Ensure session dots count adjusts based on sessionsBeforeLong setting
-  const dotsContainer = document.getElementById('session-dots');
-  function rebuildDots() {
-    dotsContainer.innerHTML = '';
-    for (let i = 0; i < T.settings.sessionsBeforeLong; i++) {
-      const d = document.createElement('div');
-      d.className = 'session-dot' + (i < T.sessionCount ? ' done' : '');
-      dotsContainer.appendChild(d);
-    }
-  }
-  rebuildDots();
-});
-</script>
+    </div><!-- /setup-card -->
+  </div><!-- /setup-container -->
+</div><!-- /setup-wrapper -->
+
+<script src="assets/js/storage.js"></script>
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/setup.js"></script>
 </body>
 </html>
