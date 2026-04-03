@@ -221,6 +221,9 @@ input[type="range"].setup-range {
   font-weight: 700;
   text-align: center;
   transition: border var(--transition);
+  /* The input already uses type="password"; these non-standard properties ensure
+     existing characters display as dots on WebKit/Blink — standard password inputs
+     only mask the current character being typed in some engines. */
   -webkit-text-security: disc;
   text-security: disc;
 }

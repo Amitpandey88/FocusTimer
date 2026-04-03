@@ -220,7 +220,7 @@ function bindAppearanceStep() {
       document.querySelectorAll('.setup-wp-swatch').forEach(x => x.classList.remove('active'));
       s.classList.add('active');
       setup.wallpaper = s.dataset.wp;
-      applyWallpaperPreview(s.dataset.wp);
+      applySetupWallpaperPreview(s.dataset.wp);
     });
   });
 
@@ -244,7 +244,7 @@ function bindAppearanceStep() {
   });
 }
 
-function applyWallpaperPreview(wp) {
+function applySetupWallpaperPreview(wp) {
   const bg = document.getElementById('bg-layer');
   if (!bg) return;
   const MAP = {
@@ -372,5 +372,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Background layer (for preview)
   const bg = document.getElementById('bg-layer');
-  if (bg) applyWallpaperPreview(setup.wallpaper);
+  if (bg) applySetupWallpaperPreview(setup.wallpaper);
 });

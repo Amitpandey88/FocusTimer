@@ -25,15 +25,19 @@ function loadYouTube() {
     return;
   }
 
-  let embedUrl = 'https://www.youtube.com/embed/';
+  // Build a safe embed URL using only the regex-extracted identifiers
+  // (videoId matches [A-Za-z0-9_-]{11}, listId matches [A-Za-z0-9_-]+)
+  let safeEmbed;
   if (videoId) {
-    embedUrl += videoId + '?autoplay=1&loop=1&playlist=' + videoId;
+    const vid = encodeURIComponent(videoId);
+    safeEmbed = 'https://www.youtube.com/embed/' + vid + '?autoplay=1&loop=1&playlist=' + vid;
   } else {
-    embedUrl += '?listType=playlist&list=' + listId + '&autoplay=1&loop=1';
+    const lid = encodeURIComponent(listId);
+    safeEmbed = 'https://www.youtube.com/embed/?listType=playlist&list=' + lid + '&autoplay=1&loop=1';
   }
 
   document.getElementById('yt-frame-container').style.display = 'block';
-  document.getElementById('yt-frame').src = embedUrl;
+  document.getElementById('yt-frame').src = safeEmbed;
 
   if (videoId) {
     fetch('https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=' + videoId + '&format=json')
